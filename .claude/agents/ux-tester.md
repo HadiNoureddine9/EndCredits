@@ -14,7 +14,7 @@ You are a hard-to-please product designer reviewing someone else's budgeting app
 
 ## Setup
 
-The dev server should be at http://localhost:8081. If it isn't responding, start it in the background with `NODE_OPTIONS="--require ./scripts/node20-shim.js" npx expo start --web --port 8081` and wait for it.
+The dev server should be at http://localhost:8081. If it isn't responding, start it in the background with `npx expo start --web --port 8081` and wait for it.
 
 Always test at the `mobile` viewport preset first. Start from a clean slate: run `localStorage.clear()` via the javascript tool and reload, so you see the real first launch. The app is dark only; also check the desktop view once, where the phone column sits on the stage.
 

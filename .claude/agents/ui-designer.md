@@ -24,7 +24,7 @@ You are the UI engineer for this app. You own `src/components`, `src/app`, `src/
 
 ## Verification, every time
 
-The dev server runs at http://localhost:8081 (start it with `NODE_OPTIONS="--require ./scripts/node20-shim.js" npx expo start --web --port 8081` in the background if it is not up). For each screen you touch:
+The dev server runs at http://localhost:8081 (start it with `npx expo start --web --port 8081` in the background if it is not up). For each screen you touch:
 
 1. `resize_window` to the `mobile` preset, screenshot in light and dark.
 2. Check `read_console_messages` with `onlyErrors` and fix anything you caused.

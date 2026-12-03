@@ -43,10 +43,7 @@ src/store/        the single Zustand store and the persistence port
 
 ## Requirements
 
-Node **22.13 or newer**. Expo SDK 58 does not support Node 20.
-
-Temporary workaround while still on Node 20: prefix commands with
-`NODE_OPTIONS="--require ./scripts/node20-shim.js"`. Delete `scripts/node20-shim.js` once Node is upgraded.
+Node 22.13 or newer. This machine uses Node 26 from `~/.local/node-v26`, put on the PATH in `~/.zshrc`. CI runs Node 26.
 
 ## Commands
 
