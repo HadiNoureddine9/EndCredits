@@ -4,31 +4,30 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { MaxColumnWidth, Space } from '@/constants/theme';
 import { currentMonth, todayKey } from '@/domain/dates';
-import { savedSoFar } from '@/domain/history';
 import { dailyAllowance, monthTotals, sortEntries, totalsByCategory } from '@/domain/month';
 import type { Entry, EntryKind, MonthKey } from '@/domain/types';
 import { useStore } from '@/store/use-store';
 
 import { AddCards } from './add-cards';
 import { BackLink } from './back-link';
+import { Button } from './button';
 import { EntriesSheet } from './entries-sheet';
 import { EntryForm } from './entry-form';
 import { Gear } from './gear';
-import { MonthHero } from './month-hero';
+import { MonthHero, monthName } from './month-hero';
 import { MonthsButton } from './months-button';
 import { MonthsDrawer, consumeDrawerRequest, requestDrawer, useRail } from './months-drawer';
 import { RecurringSheet } from './recurring-sheet';
+import { KeptThisMonth } from './kept-this-month';
 import { Screen } from './screen';
-import { SavedThisMonth } from './saved-this-month';
-import { Stats } from './stats';
 import { SummaryCards } from './summary-cards';
 import { TargetRow } from './target-row';
 import { TargetSheet } from './target-sheet';
 
 /**
  * One Month, live or finished: the hero, the two add cards, the In and Out summaries (each opens its Entries sheet),
- * "Saved so far" on Home, then the "Save each month" row. Home is the Live Month with the Months button; a finished
- * Month has the "Months" back link instead.
+ * "Kept this month" on Home, then the "Save each month" row. Home is the Live Month with the Months button; a finished
+ * Month has the "Months" back link instead and ends with "Delete this month".
  */
 export function MonthPage({ month }: { month: MonthKey }) {
   const router = useRouter();
@@ -41,6 +40,7 @@ export function MonthPage({ month }: { month: MonthKey }) {
 
   const data = useStore((s) => s.data);
   const ensureMonth = useStore((s) => s.ensureMonth);
+  const deleteMonth = useStore((s) => s.deleteMonth);
   useEffect(() => {
     ensureMonth(month);
   }, [ensureMonth, month, data.recurring]);
@@ -49,7 +49,6 @@ export function MonthPage({ month }: { month: MonthKey }) {
   const record = data.months[month];
   const totals = useMemo(() => monthTotals(record, defaultTarget), [record, defaultTarget]);
   const allowance = record ? (dailyAllowance(record, today, defaultTarget) ?? 0) : 0;
-  const saved = useMemo(() => savedSoFar(data, current), [data, current]);
   const entries = useMemo(() => sortEntries(record?.entries ?? []), [record]);
   const expenses = entries.filter((e) => e.kind === 'expense');
   const income = entries.filter((e) => e.kind === 'income');
@@ -102,13 +101,26 @@ export function MonthPage({ month }: { month: MonthKey }) {
       </View>
 
       {live && (
-        <View style={styles.stats}>
-          <Stats items={[{ label: 'Saved so far', amount: saved }]} />
-          <SavedThisMonth totals={totals} />
+        <View style={styles.kept}>
+          <KeptThisMonth totals={totals} />
         </View>
       )}
 
       <TargetRow totals={totals} overridden={record?.savingsTargetMinor !== undefined} live={live} onPress={() => setTarget(true)} />
+
+      {!live && (
+        <View style={styles.delete}>
+          <Button
+            variant="destructive"
+            title="Delete this month"
+            confirmTitle={`Tap again to delete ${monthName(month)}`}
+            onPress={() => {
+              deleteMonth(month);
+              router.dismissTo('/');
+            }}
+          />
+        </View>
+      )}
 
       {listing && (
         <EntriesSheet
@@ -134,5 +146,6 @@ export function MonthPage({ month }: { month: MonthKey }) {
 
 const styles = StyleSheet.create({
   summaries: { paddingTop: Space.strip },
-  stats: { paddingHorizontal: Space.gutter, paddingTop: Space.section, gap: Space.xs },
+  kept: { paddingHorizontal: Space.gutter, paddingTop: Space.section },
+  delete: { paddingHorizontal: Space.gutter, paddingTop: Space.section },
 });

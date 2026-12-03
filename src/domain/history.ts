@@ -51,6 +51,29 @@ export function yearSummary(data: AppData, year: number): YearSummary {
   return { year, months, totals, spentByCategory: sumByCategory('expense'), incomeByCategory: sumByCategory('income') };
 }
 
+export interface MonthPoint extends MonthTotals {
+  key: MonthKey;
+  /** True once the Month is finished. */
+  finished: boolean;
+  /** Remaining >= target. Only meaningful for finished Months. */
+  met: boolean;
+  /** Running sum of Remaining, oldest to newest, including this Month. */
+  cumulative: number;
+}
+
+/** Every recorded Month oldest first with its totals and the running total, for the Analytics page. */
+export function monthSeries(data: AppData, current: MonthKey, defaultTarget = 0): MonthPoint[] {
+  let cumulative = 0;
+  return Object.values(data.months)
+    .filter((m) => m.key <= current)
+    .sort((a, b) => (a.key < b.key ? -1 : 1))
+    .map((m) => {
+      const t = monthTotals(m, defaultTarget);
+      cumulative += t.remaining;
+      return { key: m.key, ...t, finished: m.key < current, met: t.remaining >= t.target, cumulative };
+    });
+}
+
 export function yearsWithData(data: AppData): number[] {
   const years = new Set(Object.keys(data.months).map(yearOf));
   return [...years].sort((a, b) => b - a);

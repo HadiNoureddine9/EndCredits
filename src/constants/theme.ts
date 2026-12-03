@@ -86,6 +86,8 @@ export const Type = {
 
   /** The number in the month hero. */
   heroNum: { ...num, fontWeight: '700', fontSize: 96, lineHeight: 88, letterSpacing: -2 },
+  /** "Saved so far" at the top of Analytics (`heroNum` at 56). */
+  analyticsNum: { ...num, fontWeight: '700', fontSize: 56, lineHeight: 52, letterSpacing: -1.2 },
   /** The number on the live poster. */
   posterNum: { ...num, fontWeight: '700', fontSize: 76, lineHeight: 72, letterSpacing: -1.5 },
   /** The number on a finished poster (mock: 36px). */
@@ -184,6 +186,10 @@ export const Size = {
   sparkHeight: 34,
   sparkStroke: 2,
   sparkDot: 6,
+  /** The climbing line drawn large on Analytics: height, stroke and point size. */
+  chartHeight: 120,
+  chartStroke: 3,
+  chartDot: 8,
   /** The invisible blob whose shadow is a radial glow. */
   glowBlob: 1,
   /** The Months drawer on a phone and the rail on a wide screen. */

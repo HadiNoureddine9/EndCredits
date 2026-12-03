@@ -41,6 +41,9 @@ interface Actions {
   /** Open a Finished Month the user wants to fill in after the fact, with the Recurrings already in it. No-op if it exists or is in the future. */
   addPastMonth: (key: MonthKey) => void;
 
+  /** Remove a Finished Month and everything in it. The Live Month cannot be deleted. */
+  deleteMonth: (key: MonthKey) => void;
+
   addEntry: (month: MonthKey, input: EntryInput) => Id;
   updateEntry: (month: MonthKey, id: Id, patch: Partial<EntryInput>) => void;
   deleteEntry: (month: MonthKey, id: Id) => void;
@@ -110,6 +113,13 @@ export const useStore = create<Store>()(
             if (key >= now || d.months[key]) return d;
             const month = { ...openMonth(key, d.recurring), savingsTargetMinor: d.settings.savingsTargetMinor ?? 0 };
             return { ...d, months: { ...d.months, [key]: month } };
+          }),
+
+        deleteMonth: (key) =>
+          mutate((d) => {
+            if (key >= currentMonth() || !d.months[key]) return d;
+            const { [key]: _gone, ...months } = d.months;
+            return { ...d, months };
           }),
 
         addEntry: (month, input) => {

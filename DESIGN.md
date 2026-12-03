@@ -63,9 +63,9 @@ Hero and poster numbers show cents at half size in `fg2`, superscript-aligned, a
 
 ## Screens
 
-**Home (Live Month)**: top row with a "Months" button (opens the drawer), the status line and the gear. Then the hero: caption "Spendable", the number, "$83 a day for 20 more days", then a `small` line "Keeping $500 aside · $2,000 left in total", the day ruler. Then the two add cards side by side. Then two summary cards, In and Out: the total in `num` at 28, "4 entries", and a category strip; tapping one opens the Entries sheet for that kind (rows newest first, tap to edit). Then "Saved so far". Then the "Save each month" row: "Save each month · $500" with where it comes from; tapping opens a sheet with the amount, a note "Default for every month is $500, set in Settings", and "Use default". No credits list on Home.
+**Home (Live Month)**: top row with a "Months" button (opens the drawer), the status line and the gear. Then the hero: caption "Spendable", the number, "$83 a day for 20 more days", then a `small` line "Keeping $500 aside · $2,000 left in total", the day ruler. Then the two add cards side by side. Then two summary cards, In and Out: the total in `num` at 28, "4 entries", and a category strip; tapping one opens the Entries sheet for that kind (rows newest first, tap to edit). Then "Kept this month": this Month's Remaining in `num` at 28 with a `small` line "$246 to go for the $2,500 target" or "$754 above the $2,500 target" (or nothing when no target). No cumulative number on Home; that lives in Analytics. Then the "Save each month" row: "Save each month · $500" with where it comes from; tapping opens a sheet with the amount, a note "Default for every month is $500, set in Settings", and "Use default". No credits list on Home.
 
-**Months drawer**: slides in from the left on phones, a persistent 300px rail on screens wider than 900px. "Saved so far" with the climbing line on top, then year markers and finished posters newest first. Tapping a poster opens that Month and closes the drawer. The Live Month is not in the drawer; Home is the Live Month. At the bottom, a quiet "Add a past month" button opens a sheet listing missing months newest first (two years back) as rows; tapping one creates it and opens it.
+**Months drawer**: slides in from the left on phones, a persistent 300px rail on screens wider than 900px. "Saved so far" with the climbing line on top (tapping it opens Analytics), an "Analytics" row, then year markers and finished posters newest first. Tapping a poster opens that Month and closes the drawer. The Live Month is not in the drawer; Home is the Live Month. At the bottom, a quiet "Add a past month" button opens a sheet listing missing months newest first (two years back) as rows; tapping one creates it and opens it.
 
 **Finished poster**: name, tag "Left over" or "Overspent", the number, a `small` line "Target was $500" when a target existed (in `in` color when met, `over` when missed), the category strip, the meta line.
 
@@ -76,6 +76,10 @@ Hero and poster numbers show cents at half size in `fg2`, superscript-aligned, a
 **Sheets**: slide up over the dark, `panel` background, grabber, title in `display` at 26, "Close" in `fg2` on the right. The amount is the first field, rendered in `posterNum` size with the currency symbol in `fg2`, focused and selected on open. Category picker is a wrapping row of chips: circle icon plus name, selected chip on `lamp` with `onLamp` text. Errors inline under the field in `over`.
 
 **Buttons**: primary is `lamp` with `onLamp` text and a `lampSoft` glow. Quiet is `panel2` with a `line` border. Destructive is `over` text, no fill, second tap to confirm.
+
+**Analytics**: a plain page reached from the drawer. Top: "Saved so far" in `heroNum` at 56 with the climbing line drawn large (one point per recorded month, finished months in `in`, the live month in `fg2`). Then a section "Month by month", newest first, one row per month: name left, "In $3,000 · Out $1,300" as subtitle, kept amount right in `num` with a `caps` tag "Met" in `in` or "Missed" in `over` for finished months, "Live" in `fg2` for the current one; tapping opens the Month. Then year chips and category totals for that year, as in the Year sheet.
+
+**Finished Month page**: ends with a destructive "Delete this month" (two-tap) under the summaries. The Live Month has none.
 
 **Settings**: a plain page behind the gear: Every month (recurring), Categories, Currency, Your data. Same rows and sheets as elsewhere.
 

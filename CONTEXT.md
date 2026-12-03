@@ -52,8 +52,12 @@ _Avoid_: Available, left, budget
 Spendable divided by the days left in the Live Month, today included. The one smart number.
 _Avoid_: Daily budget, per-day
 
+**Kept**:
+A single Month's Remaining, shown on Home for the Live Month as "Kept this month" against its Savings Target.
+_Avoid_: Saved this month, surplus
+
 **Saved**:
-The running sum of Remaining across all finished Months plus the Live Month's Remaining so far. An overspent Month reduces it.
+The running sum of Remaining across every recorded Month, the Live Month included. Lives in Analytics, where each Month's share is listed. An overspent Month reduces it.
 _Avoid_: Savings, surplus, rollover
 
 **Category**:

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { addMonths, daysLeftInMonth, isValidDateKey } from './dates';
-import { savedSoFar, yearSummary } from './history';
+import { monthSeries, savedSoFar, yearSummary } from './history';
 import { dailyAllowance, freezeTargets, missingMonthKeys, monthKeysBetween, monthTotals, openMonth, reconcileRecurring, removeEntry, sortEntries, spentByCategory, totalsByCategory } from './month';
 import { convertMinor, formatMoney, minorUnitsFor, parseAmount, parseRate, rescaleAmounts } from './money';
 import { defaultCategories } from './categories';
@@ -191,6 +191,14 @@ describe('history', () => {
   it('sums leftover of finished months plus what the live month has kept, overspend reduces it', () => {
     expect(savedSoFar(data, '2026-11')).toBe(2000_00 + (2000_00 - 2500_00) + 2000_00);
     expect(savedSoFar(data, '2026-10')).toBe(2000_00 + (2000_00 - 2500_00));
+  });
+
+  it('builds the month series with running totals and met flags', () => {
+    const series = monthSeries(data, '2026-11', 1500_00);
+    expect(series.map((p) => p.key)).toEqual(['2026-09', '2026-10', '2026-11']);
+    expect(series.map((p) => p.cumulative)).toEqual([2000_00, 1500_00, 3500_00]);
+    expect(series.map((p) => p.met)).toEqual([true, false, true]);
+    expect(series[2].finished).toBe(false);
   });
 
   it('summarises a year', () => {

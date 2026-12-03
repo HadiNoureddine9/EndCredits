@@ -80,6 +80,19 @@ Max taps: 3. Done: the month is a poster in the drawer and counts toward Saved s
 
 Max taps: 1 to see the list. Done: Home stays short; detail is one tap away.
 
+## F13. Analytics
+
+1. Months drawer, "Analytics". The page shows the cumulative saved line across every recorded month, then one row per month: in, out, kept, target, met or missed, newest first, then category totals for the chosen year.
+2. Tapping a month row opens that Month.
+
+Max taps: 1 to see it. Done: the user can explain where the running total came from.
+
+## F14. Delete a month
+
+1. Open a finished Month, scroll to the bottom, "Delete this month", tap again to confirm. Back on Home; the Month is gone from the drawer and from Analytics.
+
+Max taps: 4. Done: the Live Month never offers this.
+
 ## F10. Set how much to save
 
 1. Home, tap the Target row. Type an amount, Save. The hero's Spendable and the daily allowance drop by that amount at once.

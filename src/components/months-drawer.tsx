@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Breakpoint, MaxColumnWidth, Motion, Opacity, Radius, Size, Space } from '@/constants/theme';
 import { currentMonth, yearOf } from '@/domain/dates';
-import { closedMonths } from '@/domain/history';
+import { closedMonths, monthSeries } from '@/domain/history';
 import { monthTotals, spentByCategory } from '@/domain/month';
 import type { MonthKey } from '@/domain/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -14,6 +14,7 @@ import { useStore } from '@/store/use-store';
 import { Button } from './button';
 import { PastMonthSheet } from './past-month-sheet';
 import { Poster } from './poster';
+import { Row } from './row';
 import { SavedLine } from './saved-line';
 import { ThemedText } from './themed-text';
 import { YearMarker } from './year-marker';
@@ -39,21 +40,20 @@ export function consumeDrawerRequest(): boolean {
 /** Width inside a poster in the drawer, for the number to fit. */
 const posterWidth = Size.rail - (Space.posterGutter + Space.poster + Size.hairline) * 2;
 
+type ListProps = { onOpen: (m: MonthKey) => void; onAnalytics: () => void; onClose?: () => void };
+
 /**
- * The drawer's content: "Saved so far" with the climbing line, then year markers and finished posters newest first,
- * then "Add a past month". The Live Month is not here; Home is the Live Month.
+ * The drawer's content: "Saved so far" with the climbing line (tap for Analytics), the Analytics row, then year
+ * markers and finished posters newest first, then "Add a past month". The Live Month is not here; Home is the Live Month.
  */
-function MonthsList({ onOpen, onClose }: { onOpen: (m: MonthKey) => void; onClose?: () => void }) {
+function MonthsList({ onOpen, onAnalytics, onClose }: ListProps) {
   const data = useStore((s) => s.data);
   const current = currentMonth();
   const defaultTarget = data.settings.savingsTargetMinor ?? 0;
   const finished = useMemo(() => closedMonths(data, current), [data, current]);
-  // Running total after each finished month, oldest first: the points of the Saved line.
-  const history = useMemo(
-    () => [...finished].reverse().reduce<number[]>((acc, m) => [...acc, (acc[acc.length - 1] ?? 0) + monthTotals(m).remaining], []),
-    [finished],
-  );
-  const saved = history[history.length - 1] ?? 0;
+  // Running total after each recorded month, oldest first, the live one last: the points of the Saved line.
+  const points = useMemo(() => monthSeries(data, current, defaultTarget).map((p) => ({ value: p.cumulative, live: !p.finished })), [data, current, defaultTarget]);
+  const saved = points[points.length - 1]?.value ?? 0;
   const [year, setYear] = useState<number | null>(null);
   const [past, setPast] = useState(false);
 
@@ -67,7 +67,19 @@ function MonthsList({ onOpen, onClose }: { onOpen: (m: MonthKey) => void; onClos
           </Pressable>
         )}
       </View>
-      <SavedLine saved={saved} history={history} />
+      <SavedLine saved={saved} points={points} onPress={onAnalytics} />
+      <View style={styles.analytics}>
+        <Row
+          title="Analytics"
+          subtitle="Saved so far, month by month"
+          right={
+            <ThemedText type="backCaps" color="fg2">
+              Open
+            </ThemedText>
+          }
+          onPress={onAnalytics}
+        />
+      </View>
       {finished.length === 0 ? (
         <ThemedText type="small" color="fg2" style={styles.empty}>
           No finished Month yet. This month becomes a poster here when it ends.
@@ -93,25 +105,31 @@ function MonthsList({ onOpen, onClose }: { onOpen: (m: MonthKey) => void; onClos
   );
 }
 
-/** Opens a finished Month. From inside a Month the page is replaced, so "Months" always leads back to Home. */
-function useOpenMonth() {
+/**
+ * Opens a finished Month or Analytics. From inside either page the page is replaced, so "Months" always leads
+ * back to Home.
+ */
+function useOpenPage() {
   const router = useRouter();
   const pathname = usePathname();
-  return (m: MonthKey) => {
-    const target = { pathname: '/month', params: { m } } as const;
-    if (pathname === '/month') router.replace(target);
+  const go = (target: Parameters<typeof router.push>[0]) => {
+    if (pathname === '/month' || pathname === '/analytics') router.replace(target);
     else router.push(target);
+  };
+  return {
+    month: (m: MonthKey) => go({ pathname: '/month', params: { m } }),
+    analytics: () => go('/analytics'),
   };
 }
 
 /** The persistent rail on wide screens, left of the phone column. */
 export function MonthsRail() {
   const theme = useTheme();
-  const open = useOpenMonth();
+  const open = useOpenPage();
   return (
     <View style={[styles.rail, { backgroundColor: theme.bg, borderColor: theme.line }]}>
       <ScrollView contentContainerStyle={styles.list}>
-        <MonthsList onOpen={open} />
+        <MonthsList onOpen={open.month} onAnalytics={open.analytics} />
       </ScrollView>
     </View>
   );
@@ -121,7 +139,7 @@ export function MonthsRail() {
 export function MonthsDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const openMonth = useOpenMonth();
+  const go = useOpenPage();
   const [shown, setShown] = useState(open);
   const [progress] = useState(() => new Animated.Value(0));
   // Mount at once when asked to open; unmount only after the slide out has finished.
@@ -150,7 +168,11 @@ export function MonthsDrawer({ open, onClose }: { open: boolean; onClose: () => 
               <MonthsList
                 onOpen={(m) => {
                   onClose();
-                  openMonth(m);
+                  go.month(m);
+                }}
+                onAnalytics={() => {
+                  onClose();
+                  go.analytics();
                 }}
                 onClose={onClose}
               />
@@ -172,6 +194,7 @@ const styles = StyleSheet.create({
   list: { paddingTop: Space.posterGutter, paddingHorizontal: Space.posterGutter, paddingBottom: Space.gutter, gap: Space.strip },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Space.sm, paddingTop: Space.sm },
   empty: { paddingHorizontal: Space.sm, paddingTop: Space.md },
+  analytics: { paddingHorizontal: Space.sm },
   past: { paddingTop: Space.sm },
   pressed: { opacity: Opacity.pressed },
 });
