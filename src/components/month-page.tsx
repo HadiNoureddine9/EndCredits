@@ -19,6 +19,7 @@ import { MonthsButton } from './months-button';
 import { MonthsDrawer, consumeDrawerRequest, requestDrawer, useRail } from './months-drawer';
 import { RecurringSheet } from './recurring-sheet';
 import { Screen } from './screen';
+import { SavedThisMonth } from './saved-this-month';
 import { Stats } from './stats';
 import { SummaryCards } from './summary-cards';
 import { TargetRow } from './target-row';
@@ -103,6 +104,7 @@ export function MonthPage({ month }: { month: MonthKey }) {
       {live && (
         <View style={styles.stats}>
           <Stats items={[{ label: 'Saved so far', amount: saved }]} />
+          <SavedThisMonth totals={totals} />
         </View>
       )}
 
@@ -132,5 +134,5 @@ export function MonthPage({ month }: { month: MonthKey }) {
 
 const styles = StyleSheet.create({
   summaries: { paddingTop: Space.strip },
-  stats: { paddingHorizontal: Space.gutter, paddingTop: Space.section },
+  stats: { paddingHorizontal: Space.gutter, paddingTop: Space.section, gap: Space.xs },
 });

@@ -53,7 +53,7 @@ Spendable divided by the days left in the Live Month, today included. The one sm
 _Avoid_: Daily budget, per-day
 
 **Saved**:
-The running sum of Remaining across all finished Months. An overspent Month reduces it.
+The running sum of Remaining across all finished Months plus the Live Month's Remaining so far. An overspent Month reduces it.
 _Avoid_: Savings, surplus, rollover
 
 **Category**:

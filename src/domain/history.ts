@@ -9,9 +9,11 @@ export function closedMonths(data: AppData, current: MonthKey): Month[] {
     .sort((a, b) => (a.key < b.key ? 1 : -1));
 }
 
-/** Sum of what was left over in every finished Month. Overspent Months reduce it. */
+/** Everything kept so far: what was left over in every finished Month plus what the Live Month has kept up to today. Overspent Months reduce it. */
 export function savedSoFar(data: AppData, current: MonthKey): number {
-  return closedMonths(data, current).reduce((sum, m) => sum + monthTotals(m).remaining, 0);
+  return Object.values(data.months)
+    .filter((m) => m.key <= current)
+    .reduce((sum, m) => sum + monthTotals(m).remaining, 0);
 }
 
 export interface YearSummary {

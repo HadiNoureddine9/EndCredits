@@ -1,14 +1,11 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-
-import { Opacity, Size, Space } from '@/constants/theme';
-import { CATEGORY_ICONS, DEFAULT_ICON, categoriesOf } from '@/domain/categories';
+import { DEFAULT_ICON, categoriesOf } from '@/domain/categories';
 import type { Category, EntryKind } from '@/domain/types';
-import { useTheme } from '@/hooks/use-theme';
 import { useStore } from '@/store/use-store';
 
 import { Button } from './button';
-import { CategoryIcon, Glyph } from './category-icon';
+import { IconPicker } from './category-editor';
+import { CategoryIcon } from './category-icon';
 import { Field } from './field';
 import { Row } from './row';
 import { Section } from './section';
@@ -105,45 +102,3 @@ function CategoryForm({ existing, kind, onClose }: { existing?: Category; kind: 
     </Sheet>
   );
 }
-
-/** A wrapping grid of the curated icons, 44pt targets, the selected one on `accent`. */
-function IconPicker({ value, onChange }: { value: string; onChange: (icon: string) => void }) {
-  const theme = useTheme();
-  return (
-    <View style={styles.picker}>
-      <ThemedText type="caps" color="fg2">
-        Icon
-      </ThemedText>
-      <View style={styles.grid}>
-        {CATEGORY_ICONS.map((name) => {
-          const selected = name === value;
-          return (
-            <Pressable
-              key={name}
-              accessibilityRole="button"
-              accessibilityLabel={name}
-              accessibilityState={{ selected }}
-              onPress={() => onChange(name)}
-              style={({ pressed }) => [styles.target, { backgroundColor: selected ? theme.lamp : theme.panel2, borderColor: selected ? theme.lamp : theme.line }, pressed && styles.pressed]}>
-              <Glyph name={name} color={selected ? theme.onLamp : theme.fg} size={Size.iconTarget / 2 - Space.unit} />
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  picker: { gap: Space.sm },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm },
-  target: {
-    width: Size.iconTarget,
-    height: Size.iconTarget,
-    borderRadius: Size.iconTarget / 2,
-    borderWidth: Size.hairline,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: { opacity: Opacity.pressed },
-});

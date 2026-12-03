@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { categoryById } from '@/domain/categories';
 import { dateLabel, isValidDateKey, monthLabel, monthOf, todayKey } from '@/domain/dates';
 import { parseAmount, toEditable } from '@/domain/money';
-import type { CategoryId, DateKey, Entry, EntryKind, MonthKey } from '@/domain/types';
+import type { DateKey, Entry, EntryKind, MonthKey } from '@/domain/types';
 import { useStore } from '@/store/use-store';
 
 import { AmountField, editable } from './amount-field';
 import { Button } from './button';
-import { CategoryPicker } from './category-picker';
+import { CategoryCreate, newCategoryTitle } from './category-editor';
+import { CategoryPicker, useLabelCategory } from './category-picker';
 import { Chips } from './chips';
 import { Field } from './field';
 import { Sheet } from './sheet';
@@ -59,13 +60,22 @@ export function EntryForm({ month, kind, existing, onClose }: Props) {
   const whenOf = (d: DateKey): When => (!live ? 'other' : d === today ? 'today' : d === yesterday && monthOf(yesterday) === month ? 'yesterday' : 'other');
   const [amount, setAmount] = useState(initial.amount);
   const [label, setLabel] = useState(initial.label);
-  const [categoryId, setCategoryId] = useState<CategoryId | null>(initial.categoryId);
+  const { categoryId, pick, matchLabel } = useLabelCategory(kind, initial.categoryId);
   const [date, setDate] = useState(initial.date);
+  const [creating, setCreating] = useState(false);
+  const [createDirty, setCreateDirty] = useState(false);
+  // Coming back from the create step must not re-focus and select the amount: a stray key would wipe it.
+  const [visitedCreate, setVisitedCreate] = useState(false);
+  const onCreateDirty = useCallback((d: boolean) => setCreateDirty(d), []);
+  const openCreate = () => {
+    setVisitedCreate(true);
+    setCreating(true);
+  };
   const [when, setWhen] = useState<When>(() => whenOf(initial.date));
   const [amountError, setAmountError] = useState<string | null>(null);
   const [dateError, setDateError] = useState<string | null>(null);
 
-  const dirty = amount !== initial.amount || label !== initial.label || categoryId !== initial.categoryId || date !== initial.date;
+  const dirty = amount !== initial.amount || label !== initial.label || categoryId !== initial.categoryId || date !== initial.date || (creating && createDirty);
   const isExpense = kind === 'expense';
   const fromRecurring = existing?.source === 'recurring';
   const showingLocal = settings.display === 'local' && !!settings.localCurrency;
@@ -97,8 +107,27 @@ export function EntryForm({ month, kind, existing, onClose }: Props) {
     onClose();
   }
 
+  const title = existing ? `Edit ${kind}` : isExpense ? 'Add expense' : 'Add income';
+
+  // The create step replaces the body inside the same sheet (no nested Modal); the typed fields stay in state underneath.
+  if (creating) {
+    return (
+      <Sheet visible dirty={dirty} title={newCategoryTitle(kind)} onClose={onClose}>
+        <CategoryCreate
+          kind={kind}
+          onCreated={(id) => {
+            pick(id);
+            setCreating(false);
+          }}
+          onCancel={() => setCreating(false)}
+          onDirtyChange={onCreateDirty}
+        />
+      </Sheet>
+    );
+  }
+
   return (
-    <Sheet visible dirty={dirty} title={existing ? `Edit ${kind}` : isExpense ? 'Add expense' : 'Add income'} onClose={onClose}>
+    <Sheet visible dirty={dirty} title={title} onClose={onClose}>
       <AmountField
         value={amount}
         onChangeText={(t) => {
@@ -107,7 +136,7 @@ export function EntryForm({ month, kind, existing, onClose }: Props) {
         }}
         onSubmit={submit}
         currency={currency}
-        autoFocus
+        autoFocus={!visitedCreate}
         error={amountError}
         note={showingLocal ? `Entered in ${currency}` : undefined}
       />
@@ -116,8 +145,17 @@ export function EntryForm({ month, kind, existing, onClose }: Props) {
           This Entry came from a Recurring. Changes here apply to this Month only; edit the Recurring in Settings to change every Month.
         </ThemedText>
       )}
-      <Field label="What" value={label} onChangeText={setLabel} placeholder={isExpense ? 'Groceries' : 'Freelance'} autoCapitalize="sentences" />
-      <CategoryPicker kind={kind} value={categoryId} onChange={setCategoryId} />
+      <Field
+        label="What"
+        value={label}
+        onChangeText={(t) => {
+          setLabel(t);
+          matchLabel(t);
+        }}
+        placeholder={isExpense ? 'Groceries' : 'Freelance'}
+        autoCapitalize="sentences"
+      />
+      <CategoryPicker kind={kind} value={categoryId} onChange={pick} onNew={openCreate} />
       {quick.length > 0 && <Chips<When> label="Date" options={quick} value={when} onChange={pickWhen} />}
       {when === 'other' && (
         <Field

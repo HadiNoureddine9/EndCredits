@@ -1,15 +1,16 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { Fit } from '@/constants/theme';
 import { categoriesOf, categoryById } from '@/domain/categories';
 import { parseAmount, toEditable } from '@/domain/money';
-import type { Category, CategoryId, EntryKind, Recurring } from '@/domain/types';
+import type { Category, EntryKind, Recurring } from '@/domain/types';
 import { useStore } from '@/store/use-store';
 
 import { AmountField, editable } from './amount-field';
 import { Button } from './button';
 import { CategoryIcon } from './category-icon';
-import { CategoryPicker } from './category-picker';
+import { CategoryCreate, newCategoryTitle } from './category-editor';
+import { CategoryPicker, useLabelCategory } from './category-picker';
 import { Field } from './field';
 import { MoneyText } from './money-text';
 import { Row } from './row';
@@ -120,10 +121,19 @@ function RecurringForm({ existing, kind, initialLabel = '', note, onSubmitted, o
   };
   const [amount, setAmount] = useState(initial.amount);
   const [label, setLabel] = useState(initial.label);
-  const [categoryId, setCategoryId] = useState<CategoryId | null>(initial.categoryId);
+  const { categoryId, pick, matchLabel } = useLabelCategory(kind, initial.categoryId);
   const [amountError, setAmountError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [createDirty, setCreateDirty] = useState(false);
+  // Coming back from the create step must not re-focus and select the amount: a stray key would wipe it.
+  const [visitedCreate, setVisitedCreate] = useState(false);
+  const onCreateDirty = useCallback((d: boolean) => setCreateDirty(d), []);
+  const openCreate = () => {
+    setVisitedCreate(true);
+    setCreating(true);
+  };
   const isExpense = kind === 'expense';
-  const dirty = amount !== initial.amount || label !== initial.label || categoryId !== initial.categoryId;
+  const dirty = amount !== initial.amount || label !== initial.label || categoryId !== initial.categoryId || (creating && createDirty);
 
   function submit() {
     const amountMinor = parseAmount(amount, currency);
@@ -138,6 +148,23 @@ function RecurringForm({ existing, kind, initialLabel = '', note, onSubmitted, o
 
   const title = existing ? 'Edit Recurring' : isExpense ? 'Recurring Expense' : 'Recurring Income';
 
+  // The create step replaces the body inside the same sheet (no nested Modal); the typed fields stay in state underneath.
+  if (creating) {
+    return (
+      <Sheet visible dirty={dirty} title={newCategoryTitle(kind)} onClose={onClose}>
+        <CategoryCreate
+          kind={kind}
+          onCreated={(id) => {
+            pick(id);
+            setCreating(false);
+          }}
+          onCancel={() => setCreating(false)}
+          onDirtyChange={onCreateDirty}
+        />
+      </Sheet>
+    );
+  }
+
   return (
     <Sheet visible dirty={dirty} title={title} onClose={onClose}>
       <AmountField
@@ -148,12 +175,21 @@ function RecurringForm({ existing, kind, initialLabel = '', note, onSubmitted, o
         }}
         onSubmit={submit}
         currency={currency}
-        autoFocus
+        autoFocus={!visitedCreate}
         error={amountError}
         note={note}
       />
-      <Field label="Name" value={label} onChangeText={setLabel} placeholder={isExpense ? 'Rent' : 'Salary'} autoCapitalize="sentences" />
-      <CategoryPicker kind={kind} value={categoryId} onChange={setCategoryId} />
+      <Field
+        label="Name"
+        value={label}
+        onChangeText={(t) => {
+          setLabel(t);
+          matchLabel(t);
+        }}
+        placeholder={isExpense ? 'Rent' : 'Salary'}
+        autoCapitalize="sentences"
+      />
+      <CategoryPicker kind={kind} value={categoryId} onChange={pick} onNew={openCreate} />
       {existing && (
         <ThemedText type="small" color="fg2">
           Changes apply to this Month and every new one. Past Months stay as they were.

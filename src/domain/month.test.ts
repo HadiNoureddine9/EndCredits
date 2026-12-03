@@ -188,8 +188,9 @@ describe('history', () => {
     },
   };
 
-  it('sums leftover of closed months only, overspend reduces it', () => {
-    expect(savedSoFar(data, '2026-11')).toBe(2000_00 + (2000_00 - 2500_00));
+  it('sums leftover of finished months plus what the live month has kept, overspend reduces it', () => {
+    expect(savedSoFar(data, '2026-11')).toBe(2000_00 + (2000_00 - 2500_00) + 2000_00);
+    expect(savedSoFar(data, '2026-10')).toBe(2000_00 + (2000_00 - 2500_00));
   });
 
   it('summarises a year', () => {
