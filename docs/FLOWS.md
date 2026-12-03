@@ -1,0 +1,93 @@
+# Flows
+
+The journeys the app must make smooth. The UI designer builds to these; the UX tester tests against them. Each flow lists the steps, the maximum number of taps from start to done, and what "done" looks like.
+
+## F0. Open the app
+
+Start: any day, data exists.
+
+1. The app opens on the Months landing. The live month is the top poster, lit, with Remaining and the day ruler. Finished months sit below.
+2. The status line says "Day 11 of 30 · $83 a day" without opening anything.
+
+Max taps: 0. Done: the user knows where they stand before touching the screen.
+
+## F1. First launch to a working Month
+
+Start: fresh install, nothing stored.
+
+1. App opens on the Months landing with one unlit poster for the current month that reads "Set up this month". No splash tour, no sign-up, no permissions.
+2. A single setup prompt explains in one sentence what to do and has one button.
+3. Tapping it asks for monthly income first (name prefilled "Salary", amount focused with the keyboard open), then offers to add monthly expenses one by one, then a clear Done.
+4. Back on the landing, the poster is lit with Remaining and the day ruler, and the slate's "+ Expense" is the obvious next step.
+
+Max taps to a working Month with one income and one expense: 8. Done: user understands the number at the top without reading anything else.
+
+## F2. Log an expense
+
+Start: landing or a live Month.
+
+1. Tap "+ Expense" on the slate.
+2. Amount field is already focused with the keyboard open. Type the amount.
+3. Optionally type what it was and pick a category. Category defaults to the last one used.
+4. Tap Add. Sheet closes, the poster or hero number and the daily allowance update, and inside a Month the new row is on top of Out.
+
+Max taps: 3 plus typing the amount. Done: the big number changed and the user saw it change.
+
+## F3. Fix a mistake
+
+1. Tap the row.
+2. Change the amount or label, tap Save; or tap Delete, then confirm.
+
+Max taps: 3. Done: the row and the hero reflect the fix.
+
+## F4. Change what happens every month
+
+1. Settings, tap the recurring item.
+2. Edit amount, Save.
+3. The current Month reflects the new amount. Past Months do not.
+
+Max taps: 4. Done: the user is told, in the sheet, that past months are untouched.
+
+## F5. Look back
+
+1. The landing already shows every finished Month as a poster with Left over or Overspent and its category strip. Saved so far sits above the strip.
+2. Tapping a finished poster opens that Month: same layout, no allowance, the ruler fully lit, "Months" returns to the landing at the same scroll position.
+3. Tapping a year marker opens a Year sheet: In, Out, Left over for the year and spending by category.
+
+Max taps: 1 to answer "how did October go?", 2 to see the year. Done: no reading required beyond the poster.
+
+## F6. Month rollover
+
+Start: the clock passes the end of a Month.
+
+1. Opening the app shows a new live poster on top with recurring items already in place and Remaining computed. The previous Month has become a finished poster below it.
+2. The previous Month's leftover is now in Saved so far.
+3. No prompt, no action required.
+
+Done: nothing to do. The user should not even notice a transition happened.
+
+## F7. Switch display currency
+
+1. Gear, Settings, enter local currency code and rate.
+2. Tap the currency toggle.
+3. Every amount in the app shows in the local currency. Toggle back restores.
+
+Max taps: 3 plus typing. Done: nothing was converted in storage, only displayed.
+
+## F8. Backup and restore
+
+1. Gear, Settings, Export. A file downloads (web) or the share sheet opens (phone).
+2. Settings, Import, paste, confirm. The app now shows the restored data.
+
+Done: the user trusts that their data is theirs.
+
+## Rules that apply to every flow
+
+- Every sheet opens with the field the user most likely wants already focused.
+- Nothing asks for confirmation except deletion and erase-all, and those use a second tap, never a dialog.
+- Empty states say what to do next in one sentence and offer the action.
+- Errors appear inline under the field, never as alerts.
+- A date is chosen with Today, Yesterday or a third option that reveals the field. Nobody types an ISO date on a phone by default.
+- Back and Close always work and never lose typed input without a second tap.
+- The hero number is visible without scrolling on a 375x667 screen, on the landing and inside a Month.
+- The slate never covers the last row: content has bottom padding that clears it.

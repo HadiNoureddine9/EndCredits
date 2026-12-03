@@ -1,65 +1,230 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * Every token in DESIGN.md, and nothing else. Components reference these; no hex, size or
+ * spacing literal lives anywhere outside this file. Single dark theme.
  */
-
 import '@/global.css';
 
-import { Platform } from 'react-native';
+import { Platform, type TextStyle } from 'react-native';
 
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+  /** Behind the phone column on wide screens. */
+  stage: '#09090B',
+  /** Page. */
+  bg: '#0F0E10',
+  /** Posters, sheets. */
+  panel: '#161518',
+  /** Quiet buttons, inputs. */
+  panel2: '#1D1B1F',
+  /** Text and amounts. */
+  fg: '#F3EEE6',
+  /** Labels, subtitles. */
+  fg2: '#9A948C',
+  /** Year markers, ruler labels, hints. */
+  fg3: '#5A5650',
+  /** Separators, unlit ruler marks, borders. */
+  line: '#26232A',
+  /** The accent: primary button, lit ruler, selected state. */
+  lamp: '#FFB347',
+  /** Glow behind hero numbers and the primary button. */
+  lampSoft: 'rgba(255,179,71,0.16)',
+  /** Text on the accent. */
+  onLamp: '#1A1206',
+  /** Money in. */
+  in: '#8FD0A0',
+  /** Overspent. */
+  over: '#FF6A5C',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ColorToken = keyof typeof Colors;
+export type Theme = typeof Colors;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
-
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
+/**
+ * Derived colors from the approved mock (docs/ux/cinematic-mock.html) that DESIGN.md's table does
+ * not name: the warm centre of the two radial glows, the poster hover border, and the tint of a
+ * category colour behind its icon.
+ */
+export const Derived = {
+  /** Centre of the glow behind the month hero (mock: `.hero` gradient). */
+  heroGlow: '#2A2117',
+  /** Centre of the glow on the live poster (mock: `.poster.now` gradient). */
+  posterGlow: '#1F1A14',
+  /** Poster border while hovered. */
+  hoverLine: '#3A3640',
+  /** Icon circle behind a selected chip's glyph, on `lamp`. */
+  onLampSoft: 'rgba(26,18,6,0.18)',
+  /** Hex alpha appended to a category colour for the circle behind its icon (0.16). */
+  tintAlpha: '29',
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+/** Family names as registered with expo-font (see `constants/fonts.ts`), with real CSS fallbacks on web. */
+const family = (name: string, fallback: string) => (Platform.OS === 'web' ? `${name}, ${fallback}` : name);
+
+export const Fonts = {
+  display: family('BodoniModa', '"Bodoni 72", Didot, Georgia, serif'),
+  num: family('BarlowCondensed', '"Arial Narrow", "Helvetica Neue", Arial, sans-serif'),
+  text: family('Barlow', '"Helvetica Neue", Arial, sans-serif'),
+} as const;
+
+const tabular: TextStyle['fontVariant'] = ['tabular-nums'];
+const display: TextStyle = { fontFamily: Fonts.display, fontStyle: 'italic', fontWeight: '400' };
+const num: TextStyle = { fontFamily: Fonts.num, fontVariant: tabular };
+const caps: TextStyle = { fontFamily: Fonts.num, fontWeight: '600', textTransform: 'uppercase' };
+const text: TextStyle = { fontFamily: Fonts.text, fontWeight: '400' };
+
+/** The type scale from DESIGN.md "Type". Tracking is given there in em; here it is in points. */
+export const Type = {
+  /** Month name on the live poster. */
+  displayLive: { ...display, fontSize: 40, lineHeight: 40, letterSpacing: -0.4 },
+  /** Month name on a finished poster. */
+  displayDone: { ...display, fontSize: 30, lineHeight: 30, letterSpacing: -0.3 },
+  /** Month name in the month hero. */
+  displayHero: { ...display, fontSize: 44, lineHeight: 44, letterSpacing: -0.4 },
+  /** Sheet titles. */
+  displayTitle: { ...display, fontSize: 26, lineHeight: 30 },
+  /** Year markers. */
+  year: { ...display, fontSize: 15, lineHeight: 20 },
+
+  /** The number in the month hero. */
+  heroNum: { ...num, fontWeight: '700', fontSize: 96, lineHeight: 88, letterSpacing: -2 },
+  /** The number on the live poster. */
+  posterNum: { ...num, fontWeight: '700', fontSize: 76, lineHeight: 72, letterSpacing: -1.5 },
+  /** The number on a finished poster (mock: 36px). */
+  posterNumDone: { ...num, fontWeight: '700', fontSize: 36, lineHeight: 34, letterSpacing: -0.7 },
+  /** Saved so far. */
+  savedNum: { ...num, fontWeight: '700', fontSize: 26, lineHeight: 26 },
+  /** The three stats in the hero. */
+  statNum: { ...num, fontWeight: '600', fontSize: 22, lineHeight: 26 },
+  /** Row amounts. */
+  num: { ...num, fontWeight: '600', fontSize: 20, lineHeight: 24 },
+
+  /** Status line. */
+  statusCaps: { ...caps, fontSize: 15, lineHeight: 20, letterSpacing: 0.9 },
+  /** Slate buttons and sheet buttons. */
+  slateCaps: { ...caps, fontWeight: '700', fontSize: 17, lineHeight: 20, letterSpacing: 1.4 },
+  /** The "Months" back link. */
+  backCaps: { ...caps, fontWeight: '500', fontSize: 14, lineHeight: 20, letterSpacing: 1.4 },
+  /** Section labels, poster tags, field labels. */
+  caps: { ...caps, fontSize: 11, lineHeight: 14, letterSpacing: 1.3 },
+  /** Day labels under the hero ruler. */
+  rulerCaps: { ...caps, fontWeight: '500', fontSize: 11, lineHeight: 14, letterSpacing: 1.1 },
+
+  /** Row titles, inputs, sentences. */
+  body: { ...text, fontSize: 15, lineHeight: 20 },
+  bodyStrong: { ...text, fontWeight: '600', fontSize: 15, lineHeight: 20 },
+  /** The allowance line on a poster (mock: 14px). */
+  posterSub: { ...text, fontSize: 14, lineHeight: 20 },
+  posterSubStrong: { ...text, fontWeight: '600', fontSize: 14, lineHeight: 20, fontVariant: tabular },
+  /** Subtitles. */
+  small: { ...text, fontSize: 13, lineHeight: 18 },
+  smallStrong: { ...text, fontWeight: '500', fontSize: 13, lineHeight: 18, fontVariant: tabular },
+} as const satisfies Record<string, TextStyle>;
+
+export type TypeToken = keyof typeof Type;
+
+/** 4pt grid. */
+export const Space = {
+  unit: 4,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  /** Page gutter inside the column. */
+  gutter: 22,
+  /** Around posters. */
+  posterGutter: 14,
+  /** Inside a poster. */
+  poster: 18,
+  /** Between posters in the strip. */
+  strip: 10,
+  sheet: 20,
+  section: 22,
+  /** The slate's distance from the bottom edge. */
+  slateBottom: 16,
+  /** Bottom padding so content scrolls clear of the slate. */
+  slateClearance: 110,
+  /** Vertical padding of a row. */
+  row: 11,
+  /** The stage around the phone column on wide screens. */
+  stage: 16,
+} as const;
+
+export const Radius = {
+  poster: 18,
+  sheet: 20,
+  control: 14,
+  column: 36,
+  mark: 2,
+  strip: 3,
+} as const;
+
+export const Size = {
+  rowMin: 50,
+  button: 52,
+  input: 52,
+  gear: 36,
+  gearGlyph: 16,
+  grabberWidth: 36,
+  grabberHeight: 4,
+  /** Day ruler marks: poster, hero; today is taller by `rulerLift`. */
+  rulerMark: 10,
+  rulerMarkHero: 12,
+  rulerLift: 4,
+  rulerGap: 3,
+  strip: 5,
+  stripGap: 2,
+  categoryCircle: 28,
+  categoryGlyph: 14,
+  chipCircle: 22,
+  chipGlyph: 12,
+  iconTarget: 44,
+  chevron: 10,
+  chevronThickness: 2,
+  hairline: 1,
+  sparkWidth: 120,
+  sparkHeight: 34,
+  sparkStroke: 2,
+  sparkDot: 6,
+  /** The invisible blob whose shadow is a radial glow. */
+  glowBlob: 1,
+} as const;
+
+/**
+ * Sheets slide; this is how long, and how long to wait before focusing a field inside one. `disarm`: how long a
+ * destructive button stays on its second-tap title. `notice`: how long a one-line confirmation stays on screen.
+ */
+export const Motion = { sheet: 300, fade: 400, hover: 250, disarm: 3000, notice: 4000 } as const;
+
+/**
+ * Character counts past which money changes how it fits. `stat` and `meta`: compact notation ("$1.3M") in stats, the
+ * Saved line and poster meta. `big`: the whole part of a hero or poster number; past it, every poster and hero goes
+ * compact the same way. `row`: row amounts and section totals shrink instead, never compact. `amount`: the amount
+ * field shrinks as more digits are typed.
+ */
+export const Fit = { stat: 10, row: 11, meta: 10, big: 11, amount: 8 } as const;
+
+/** Floors, as a share of the base size, for text that shrinks to fit; and the width of a condensed numeral in em. */
+export const Scale = { minRow: 0.7, minInput: 0.5, condensedGlyph: 0.47 } as const;
+
+/** Tabular numerals for any text that is money but not in a money type style. */
+export const Tabular: TextStyle = { fontVariant: tabular };
+
+export const Opacity = {
+  pressed: 0.6,
+  disabled: 0.4,
+  backdrop: 0.6,
+  /** Lit ruler marks. */
+  lit: 0.8,
+} as const;
+
+/** Box and text shadows. The only glows in the app. */
+export const Shadow = {
+  column: '0 40px 120px rgba(0,0,0,0.6)',
+  primary: `0 10px 40px ${Colors.lampSoft}`,
+  heroGlow: `0 0 150px 110px ${Derived.heroGlow}`,
+  posterGlow: `0 0 120px 70px ${Derived.posterGlow}`,
+  heroText: { textShadowColor: Colors.lampSoft, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 60 },
+  posterText: { textShadowColor: Colors.lampSoft, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 40 },
+} as const;
+
+/** Phone-shaped everywhere: the whole app is one column this wide at most. */
+export const MaxColumnWidth = 420;

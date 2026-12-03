@@ -1,0 +1,248 @@
+<title>Ledger Montage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400;1,6..96,500&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+  /* Layout: a phone-shaped column on a dark stage. Landing = vertical film strip of month posters; tap one to enter the month scene. */
+  :root {
+    --stage: #09090b;
+    --bg: #0f0e10;
+    --panel: #161518;
+    --panel-2: #1d1b1f;
+    --fg: #f3eee6;
+    --fg-2: #9a948c;
+    --fg-3: #5a5650;
+    --line: #26232a;
+    --lamp: #ffb347;        /* tungsten projector light: the one accent */
+    --lamp-soft: rgba(255, 179, 71, 0.16);
+    --in: #8fd0a0;          /* money in */
+    --over: #ff6a5c;        /* overspent */
+    --display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+    --num: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+    --text: "Barlow", "Helvetica Neue", Arial, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--stage);
+    color: var(--fg);
+    font-family: var(--text);
+    font-size: 15px;
+    line-height: 1.4;
+    padding-inline: 16px;
+    padding-block: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .phone {
+    max-width: 420px;
+    margin: 0 auto;
+    background: var(--bg);
+    border-radius: 36px;
+    min-height: 820px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 120px rgba(0,0,0,.6), inset 0 0 0 1px #1f1d22;
+  }
+  .screen { display: none; min-height: 820px; flex-direction: column; }
+  .screen.on { display: flex; }
+
+  /* ---------- Landing ---------- */
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 22px 6px;
+  }
+  .status { font-family: var(--num); font-weight: 600; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-2); }
+  .status b { color: var(--lamp); font-weight: 600; }
+  .gear { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--fg-2); background: transparent; cursor: pointer; }
+  .gear svg { width: 16px; height: 16px; }
+
+  .strip { display: flex; flex-direction: column; gap: 10px; padding: 8px 14px 110px; }
+  .year { font-family: var(--display); font-style: italic; font-size: 15px; color: var(--fg-3); padding: 14px 8px 2px; display: flex; align-items: center; gap: 12px; }
+  .year::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .poster {
+    position: relative; border-radius: 18px; background: var(--panel); border: 1px solid var(--line);
+    padding: 18px 18px 16px 18px; cursor: pointer; overflow: hidden;
+    transition: transform .25s ease, border-color .25s ease;
+  }
+  .poster:hover, .poster:focus-visible { transform: translateY(-2px); border-color: #3a3640; outline: none; }
+  .poster.now { background: radial-gradient(120% 90% at 20% 0%, #1f1a14 0%, var(--panel) 55%); padding-bottom: 20px; }
+  .poster .name { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+  .poster.now .name { font-size: 40px; }
+  .poster .tag { font-family: var(--num); text-transform: uppercase; letter-spacing: .12em; font-size: 11px; color: var(--fg-2); margin-top: 8px; }
+  .poster .big { font-family: var(--num); font-weight: 700; font-variant-numeric: tabular-nums; line-height: .95; letter-spacing: -.02em; margin-top: 10px; font-size: 44px; }
+  .poster.now .big { font-size: 76px; margin-top: 12px; text-shadow: 0 0 40px var(--lamp-soft); }
+  .poster .sub { color: var(--fg-2); margin-top: 8px; font-size: 14px; }
+  .poster .sub b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .poster.over .big { color: var(--over); }
+  .poster.done .big { font-size: 36px; }
+
+  /* day ruler: film perforations, one per day, lit up to today */
+  .ruler { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; margin-top: 16px; }
+  .ruler i { display: block; height: 10px; border-radius: 2px; background: var(--line); }
+  .ruler i.lit { background: var(--lamp); opacity: .8; }
+  .ruler i.today { background: var(--fg); opacity: 1; height: 14px; margin-top: -2px; }
+
+  /* categories strip */
+  .cats { display: flex; height: 5px; border-radius: 3px; overflow: hidden; margin-top: 14px; gap: 2px; }
+  .cats i { display: block; height: 100%; }
+
+  .poster .meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; font-size: 13px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+  .poster .meta b { color: var(--fg); font-weight: 500; }
+
+  .saved { display: flex; align-items: center; justify-content: space-between; padding: 14px 8px 2px; gap: 14px; }
+  .saved .lbl { font-family: var(--num); text-transform: uppercase; letter-spacing: .12em; font-size: 11px; color: var(--fg-2); }
+  .saved .val { font-family: var(--num); font-weight: 700; font-size: 26px; font-variant-numeric: tabular-nums; color: var(--in); line-height: 1; }
+  .saved svg { width: 120px; height: 34px; }
+
+  /* slate: bottom quick-add bar */
+  .slate {
+    position: absolute; left: 14px; right: 14px; bottom: 16px;
+    display: grid; grid-template-columns: 1fr auto; gap: 8px;
+  }
+  .slate button {
+    font-family: var(--num); font-weight: 700; font-size: 17px; letter-spacing: .08em; text-transform: uppercase;
+    border: 0; border-radius: 14px; padding: 16px 18px; cursor: pointer;
+  }
+  .slate .add { background: var(--lamp); color: #1a1206; box-shadow: 0 10px 40px var(--lamp-soft); }
+  .slate .in { background: var(--panel-2); color: var(--fg); border: 1px solid var(--line); }
+
+  /* ---------- Month scene ---------- */
+  .hero { position: relative; padding: 18px 22px 20px; background: radial-gradient(90% 70% at 50% 0%, #2a2117 0%, var(--bg) 70%); }
+  .hero .nav { display: flex; align-items: center; justify-content: space-between; }
+  .back { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 0; color: var(--fg-2); font-family: var(--num); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; padding: 6px 0; }
+  .back svg { width: 16px; height: 16px; }
+  .hero .name { font-family: var(--display); font-style: italic; font-size: 44px; font-weight: 400; margin: 14px 0 0; line-height: 1; }
+  .hero .tag { font-family: var(--num); text-transform: uppercase; letter-spacing: .14em; font-size: 11px; color: var(--fg-2); margin-top: 18px; }
+  .hero .big { font-family: var(--num); font-weight: 700; font-size: 96px; line-height: .9; letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin-top: 6px; text-shadow: 0 0 60px var(--lamp-soft); }
+  .hero .sub { color: var(--fg-2); margin-top: 10px; }
+  .hero .sub b { color: var(--fg); font-weight: 600; }
+  .hero .ruler { margin-top: 18px; }
+  .hero .ruler i { height: 12px; }
+  .hero .ruler i.today { height: 16px; }
+  .hero .days { display: flex; justify-content: space-between; font-family: var(--num); font-size: 11px; letter-spacing: .1em; color: var(--fg-3); margin-top: 6px; text-transform: uppercase; }
+
+  .credits { padding: 6px 22px 110px; }
+  .credits h3 { font-family: var(--num); text-transform: uppercase; letter-spacing: .14em; font-size: 11px; color: var(--fg-2); font-weight: 600; margin: 22px 0 6px; display: flex; justify-content: space-between; }
+  .credits h3 span { color: var(--fg-3); font-variant-numeric: tabular-nums; }
+  .row { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+  .row .ic svg { width: 14px; height: 14px; }
+  .row .t { min-width: 0; }
+  .row .t div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .t small { color: var(--fg-2); font-size: 13px; }
+  .row .amt { font-family: var(--num); font-weight: 600; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .row.in .amt { color: var(--in); }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .stat .k { font-family: var(--num); text-transform: uppercase; letter-spacing: .12em; font-size: 11px; color: var(--fg-2); }
+  .stat .v { font-family: var(--num); font-weight: 600; font-size: 22px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .stat.in .v { color: var(--in); }
+
+  .note { text-align: center; color: var(--fg-3); font-size: 12px; padding: 18px 16px 0; max-width: 420px; margin: 0 auto; }
+  @media (prefers-reduced-motion: reduce) { .poster { transition: none; } }
+</style>
+
+<div class="phone">
+  <!-- ===== Landing: the montage ===== -->
+  <section class="screen on" id="landing" aria-label="Months">
+    <div class="top">
+      <div class="status">Day 11 of 30 · <b>$83</b> a day</div>
+      <button class="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+
+    <div class="strip">
+      <div class="saved">
+        <div><div class="lbl">Saved so far</div><div class="val">$1,900</div></div>
+        <svg viewBox="0 0 120 34" aria-hidden="true"><polyline points="4,30 44,22 84,26 116,8" fill="none" stroke="#8fd0a0" stroke-width="2" stroke-linejoin="round"/><circle cx="116" cy="8" r="3" fill="#8fd0a0"/></svg>
+      </div>
+
+      <div class="year">2026</div>
+
+      <div class="poster now" role="button" tabindex="0" data-open="month">
+        <h2 class="name">November</h2>
+        <div class="tag">Remaining</div>
+        <div class="big">$1,675<span style="font-size:.5em;vertical-align:top;color:var(--fg-2)">.50</span></div>
+        <div class="sub"><b>$83.77</b> a day for 20 more days</div>
+        <div class="ruler" data-days="30" data-today="11"></div>
+        <div class="cats"><i style="flex:1300;background:#8b5cf6"></i><i style="flex:20;background:#f59e0b"></i><i style="flex:4;background:#5a5650"></i><i style="flex:1676;background:#26232a"></i></div>
+        <div class="meta"><span>In <b>$3,000</b></span><span>Out <b>$1,324</b></span><span>Rent · Food · Free</span></div>
+      </div>
+
+      <div class="poster done" role="button" tabindex="0" data-open="month">
+        <h2 class="name">October</h2>
+        <div class="tag">Left over</div>
+        <div class="big">$1,900</div>
+        <div class="cats"><i style="flex:1000;background:#8b5cf6"></i><i style="flex:100;background:#f59e0b"></i><i style="flex:1900;background:#26232a"></i></div>
+        <div class="meta"><span>In <b>$3,000</b></span><span>Out <b>$1,100</b></span><span>Rent · Food</span></div>
+      </div>
+
+      <div class="poster done over" role="button" tabindex="0" data-open="month">
+        <h2 class="name">September</h2>
+        <div class="tag">Overspent</div>
+        <div class="big">−$140</div>
+        <div class="cats"><i style="flex:1000;background:#8b5cf6"></i><i style="flex:1600;background:#ec4899"></i><i style="flex:540;background:#f59e0b"></i></div>
+        <div class="meta"><span>In <b>$3,000</b></span><span>Out <b>$3,140</b></span><span>Trip to Batroun</span></div>
+      </div>
+    </div>
+
+    <div class="slate">
+      <button class="add">+ Expense</button>
+      <button class="in">+ In</button>
+    </div>
+  </section>
+
+  <!-- ===== Month scene ===== -->
+  <section class="screen" id="month" aria-label="November 2026">
+    <div class="hero">
+      <div class="nav">
+        <button class="back" data-open="landing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Months</button>
+        <div class="status">Day 11 of 30</div>
+      </div>
+      <h2 class="name">November <span style="font-style:normal;color:var(--fg-3);font-size:.6em">2026</span></h2>
+      <div class="tag">Remaining</div>
+      <div class="big">$1,675</div>
+      <div class="sub"><b>$83.77</b> a day for the next 20 days</div>
+      <div class="ruler" data-days="30" data-today="11"></div>
+      <div class="days"><span>Nov 1</span><span>Today</span><span>Nov 30</span></div>
+      <div class="stats">
+        <div class="stat in"><div class="k">In</div><div class="v">$3,000</div></div>
+        <div class="stat"><div class="k">Out</div><div class="v">$1,324</div></div>
+        <div class="stat"><div class="k">Saved</div><div class="v">$1,900</div></div>
+      </div>
+    </div>
+
+    <div class="credits">
+      <h3>Out <span>$1,324.50</span></h3>
+      <div class="row"><div class="ic" style="background:#2a2535;color:#b79cff"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></div><div class="t"><div>Rent</div><small>Home · every month</small></div><div class="amt">$1,300</div></div>
+      <div class="row"><div class="ic" style="background:#302815;color:#ffcf7a"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 9H9V2H7v7H5V2H3v7a4 4 0 0 0 3 3.87V22h2v-9.13A4 4 0 0 0 11 9V2h-2v7zm5-3v8h2.5v8H21V2a6 6 0 0 0-5 4z"/></svg></div><div class="t"><div>Dinner at Em Sherif</div><small>Food · Nov 11</small></div><div class="amt">$20.00</div></div>
+      <div class="row"><div class="ic" style="background:#1f1d22;color:#9a948c"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="3"/></svg></div><div class="t"><div>Taxi</div><small>Nov 11</small></div><div class="amt">$4.50</div></div>
+
+      <h3>In <span>$3,000.00</span></h3>
+      <div class="row in"><div class="ic" style="background:#1a2a20;color:#8fd0a0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4h4a2 2 0 0 1 2 2v1h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4V6a2 2 0 0 1 2-2zm0 3h4V6h-4z"/></svg></div><div class="t"><div>Salary</div><small>every month</small></div><div class="amt">$3,000</div></div>
+    </div>
+
+    <div class="slate">
+      <button class="add">+ Expense</button>
+      <button class="in">+ In</button>
+    </div>
+  </section>
+</div>
+<p class="note">Clickable mock. Tap a month poster to enter it; "Months" goes back. Numbers are the current test data.</p>
+
+<script>
+  document.querySelectorAll('.ruler').forEach(function (r) {
+    var days = +r.dataset.days, today = +r.dataset.today, html = '';
+    for (var d = 1; d <= days; d++) html += '<i class="' + (d < today ? 'lit' : d === today ? 'today' : '') + '"></i>';
+    r.innerHTML = html;
+  });
+  document.querySelectorAll('[data-open]').forEach(function (el) {
+    el.addEventListener('click', function () { show(el.dataset.open); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(el.dataset.open); } });
+  });
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
