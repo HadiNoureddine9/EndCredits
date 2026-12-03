@@ -41,6 +41,7 @@ function isCategory(x: unknown): boolean {
 function isMonth(key: string, x: unknown, now: string): boolean {
   return MONTH_KEY.test(key) && key <= now && isRecord(x) && x.key === key &&
     Array.isArray(x.entries) && x.entries.every((e) => isEntry(e, key)) &&
+    (x.savingsTargetMinor === undefined || isMoney(x.savingsTargetMinor)) &&
     (x.dismissedRecurringIds === undefined || (Array.isArray(x.dismissedRecurringIds) && x.dismissedRecurringIds.every((id) => typeof id === 'string')));
 }
 

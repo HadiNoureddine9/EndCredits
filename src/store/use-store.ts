@@ -8,7 +8,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { currentMonth } from '@/domain/dates';
 import { newId } from '@/domain/ids';
 import { rescaleAmounts } from '@/domain/money';
-import { missingMonthKeys, openMonth, reconcileRecurring, removeEntry } from '@/domain/month';
+import { freezeTargets, missingMonthKeys, openMonth, reconcileRecurring, removeEntry } from '@/domain/month';
 import { nextColor, nextSortOrder } from '@/domain/categories';
 import { emptyData, isAppData, migrate } from '@/domain/seed';
 import {
@@ -52,6 +52,8 @@ interface Actions {
   /** Entries and Recurrings in that category become free (uncategorized). */
   deleteCategory: (id: Id) => void;
 
+  /** Override this Month's savings target; `null` returns it to the default. */
+  setMonthTarget: (month: MonthKey, amountMinor: number | null) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   rememberCategory: (kind: EntryKind, id: CategoryId | null) => void;
   replaceAll: (data: AppData) => void;
@@ -94,6 +96,8 @@ export const useStore = create<Store>()(
               next = { ...next, months: { ...next.months, [gap]: openMonth(gap, next.recurring) } };
             }
             if (!next.months[key]) next = withMonth(next, key, (m) => m);
+            const frozen = freezeTargets(next.months, now, next.settings.savingsTargetMinor ?? 0);
+            if (frozen !== next.months) next = { ...next, months: frozen };
             return key === now ? syncCurrentMonth(next) : next;
           }),
 
@@ -146,6 +150,14 @@ export const useStore = create<Store>()(
             );
             return { ...d, categories: d.categories.filter((c) => c.id !== id), recurring: d.recurring.map(clear), months };
           }),
+
+        setMonthTarget: (month, amountMinor) =>
+          mutate((d) =>
+            withMonth(d, month, (m) => {
+              const { savingsTargetMinor: _drop, ...rest } = m;
+              return amountMinor === null ? rest : { ...rest, savingsTargetMinor: amountMinor };
+            }),
+          ),
 
         updateSettings: (patch) =>
           mutate((d) => {

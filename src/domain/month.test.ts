@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { addMonths, daysLeftInMonth, isValidDateKey } from './dates';
 import { savedSoFar, yearSummary } from './history';
-import { dailyAllowance, missingMonthKeys, monthKeysBetween, monthTotals, openMonth, reconcileRecurring, removeEntry, sortEntries, spentByCategory, totalsByCategory } from './month';
+import { dailyAllowance, freezeTargets, missingMonthKeys, monthKeysBetween, monthTotals, openMonth, reconcileRecurring, removeEntry, sortEntries, spentByCategory, totalsByCategory } from './month';
 import { convertMinor, formatMoney, minorUnitsFor, parseAmount, parseRate, rescaleAmounts } from './money';
 import { defaultCategories } from './categories';
 import { isAppData, migrate } from './seed';
@@ -85,7 +85,7 @@ describe('month', () => {
     const m = openMonth('2026-11', [salary, rent], 10);
     expect(m.entries).toHaveLength(2);
     expect(m.entries[0]).toMatchObject({ kind: 'income', amountMinor: 3000_00, date: '2026-11-01', source: 'recurring', recurringId: 'r1' });
-    expect(monthTotals(m)).toEqual({ income: 3000_00, spent: 1000_00, remaining: 2000_00 });
+    expect(monthTotals(m)).toMatchObject({ income: 3000_00, spent: 1000_00, remaining: 2000_00, target: 0, spendable: 2000_00 });
   });
 
   it('reconciles amount changes, additions and removals without touching manual entries', () => {
@@ -120,6 +120,22 @@ describe('month', () => {
   it('returns the same object when nothing changed', () => {
     const m = openMonth('2026-11', [salary, rent]);
     expect(reconcileRecurring(m, [salary, rent])).toBe(m);
+  });
+
+  it('keeps the savings target out of the spendable amount', () => {
+    const m = openMonth('2026-11', [salary, rent]);
+    expect(monthTotals(m, 500_00)).toMatchObject({ remaining: 2000_00, target: 500_00, spendable: 1500_00 });
+    expect(monthTotals({ ...m, savingsTargetMinor: 800_00 }, 500_00).spendable).toBe(1200_00);
+    expect(dailyAllowance(m, '2026-11-21', 500_00)).toBe(Math.floor(1500_00 / 10));
+  });
+
+  it('freezes the default target onto finished months only', () => {
+    const months = { '2026-10': openMonth('2026-10', []), '2026-11': { ...openMonth('2026-11', []), savingsTargetMinor: 800_00 }, '2026-12': openMonth('2026-12', []) };
+    const out = freezeTargets(months, '2026-12', 500_00);
+    expect(out['2026-10'].savingsTargetMinor).toBe(500_00);
+    expect(out['2026-11'].savingsTargetMinor).toBe(800_00);
+    expect(out['2026-12'].savingsTargetMinor).toBeUndefined();
+    expect(freezeTargets(out, '2026-12', 900_00)).toBe(out);
   });
 
   it('computes the daily allowance', () => {

@@ -59,6 +59,8 @@ export interface Month {
   openedAt: number;
   /** Recurrings the user deleted from this Month. Sync must not add them back. */
   dismissedRecurringIds?: Id[];
+  /** This Month's savings target when it differs from the default in Settings. */
+  savingsTargetMinor?: number;
 }
 
 export interface Settings {
@@ -68,6 +70,8 @@ export interface Settings {
   /** How many units of Local Currency one unit of Home Currency buys. */
   localRate: number | null;
   display: 'home' | 'local';
+  /** Default amount to keep aside every Month. A Month can override it. */
+  savingsTargetMinor?: number;
   /** Last Category picked per kind, so the next form opens on it. */
   lastCategory?: Partial<Record<EntryKind, CategoryId | null>>;
 }

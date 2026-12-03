@@ -40,8 +40,16 @@ _Avoid_: Secondary currency
 What is left in a Month: its income minus its expenses. Can go below zero.
 _Avoid_: Balance, left, available
 
+**Savings Target**:
+The amount the user wants to keep aside in a Month. A default lives in Settings; any Month can override it.
+_Avoid_: Goal, budget, savings plan
+
+**Spendable**:
+Remaining minus the Savings Target. What can still be spent this Month without touching the goal. The number in the hero.
+_Avoid_: Available, left, budget
+
 **Daily Allowance**:
-Remaining divided by the days left in the current Month, today included. The one smart number.
+Spendable divided by the days left in the Live Month, today included. The one smart number.
 _Avoid_: Daily budget, per-day
 
 **Saved**:

@@ -11,10 +11,13 @@ import { Row } from '@/components/row';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { Sheet } from '@/components/sheet';
+import { DefaultTargetSheet } from '@/components/target-sheet';
 import { ThemedText } from '@/components/themed-text';
-import { Motion, Space } from '@/constants/theme';
+import { Fit, Motion, Space } from '@/constants/theme';
 import { todayKey } from '@/domain/dates';
 import { isCurrencyCode } from '@/domain/money';
+import { useFormatMoney } from '@/hooks/use-format-money';
+import { wholeUnits } from '@/components/money-text';
 import { isAppData } from '@/domain/seed';
 import type { Settings } from '@/domain/types';
 import { useStore } from '@/store/use-store';
@@ -28,7 +31,9 @@ export default function SettingsScreen() {
   const reset = useStore((s) => s.reset);
   const { settings } = data;
 
+  const format = useFormatMoney();
   const [recurring, setRecurring] = useState(false);
+  const [keepAside, setKeepAside] = useState(false);
   const [categories, setCategories] = useState(false);
   const [home, setHome] = useState(settings.homeCurrency);
   const [local, setLocal] = useState(settings.localCurrency ?? '');
@@ -122,6 +127,8 @@ export default function SettingsScreen() {
   }
 
   const recurringCount = data.recurring.length;
+  const defaultTarget = settings.savingsTargetMinor ?? 0;
+  const targetText = wholeUnits(format(defaultTarget, { compact: format(defaultTarget).length > Fit.meta }));
   const monthCount = Object.keys(data.months).length;
   const showingLocal = settings.display === 'local' && !!settings.localCurrency;
   const shown = showingLocal ? settings.localCurrency : settings.homeCurrency;
@@ -135,13 +142,19 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <View style={styles.page}>
-        <BackLink label="Months" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <BackLink label="Home" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <ThemedText type="displayHero" style={styles.title}>
           Settings
         </ThemedText>
 
         <Section label="Every month">
           <Row title="Recurring Income and Expenses" subtitle={recurringCount === 0 ? 'None set yet' : `${recurringCount} Recurring`} right={edit} onPress={() => setRecurring(true)} />
+          <Row
+            title="Keep aside every month"
+            subtitle={defaultTarget > 0 ? `${targetText} · every new Month starts with it` : 'Nothing kept aside yet'}
+            right={edit}
+            onPress={() => setKeepAside(true)}
+          />
         </Section>
 
         <Section label="Categories">
@@ -190,6 +203,7 @@ export default function SettingsScreen() {
       </View>
 
       {recurring && <RecurringSheet onClose={() => setRecurring(false)} />}
+      {keepAside && <DefaultTargetSheet onClose={() => setKeepAside(false)} />}
       {categories && <CategoriesSheet onClose={() => setCategories(false)} />}
 
       <Sheet visible={exporting} onClose={() => setExporting(false)} title="Export backup">

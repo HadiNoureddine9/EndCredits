@@ -6,7 +6,7 @@ The journeys the app must make smooth. The UI designer builds to these; the UX t
 
 Start: any day, data exists.
 
-1. The app opens on the Months landing. The live month is the top poster, lit, with Remaining and the day ruler. Finished months sit below.
+1. The app opens on Home: the Live Month's hero with Spendable and the day ruler, two add cards under it.
 2. The status line says "Day 11 of 30 · $83 a day" without opening anything.
 
 Max taps: 0. Done: the user knows where they stand before touching the screen.
@@ -15,18 +15,18 @@ Max taps: 0. Done: the user knows where they stand before touching the screen.
 
 Start: fresh install, nothing stored.
 
-1. App opens on the Months landing with one unlit poster for the current month that reads "Set up this month". No splash tour, no sign-up, no permissions.
+1. App opens on Home with an unlit hero that reads "Set up this month". No splash tour, no sign-up, no permissions.
 2. A single setup prompt explains in one sentence what to do and has one button.
 3. Tapping it asks for monthly income first (name prefilled "Salary", amount focused with the keyboard open), then offers to add monthly expenses one by one, then a clear Done.
-4. Back on the landing, the poster is lit with Remaining and the day ruler, and the slate's "+ Expense" is the obvious next step.
+4. Back on Home, the hero is lit with Spendable and the day ruler, and the "Add expense" card is the obvious next step.
 
 Max taps to a working Month with one income and one expense: 8. Done: user understands the number at the top without reading anything else.
 
 ## F2. Log an expense
 
-Start: landing or a live Month.
+Start: Home.
 
-1. Tap "+ Expense" on the slate.
+1. Tap the "Add expense" card.
 2. Amount field is already focused with the keyboard open. Type the amount.
 3. Optionally type what it was and pick a category. Category defaults to the last one used.
 4. Tap Add. Sheet closes, the poster or hero number and the daily allowance update, and inside a Month the new row is on top of Out.
@@ -50,21 +50,29 @@ Max taps: 4. Done: the user is told, in the sheet, that past months are untouche
 
 ## F5. Look back
 
-1. The landing already shows every finished Month as a poster with Left over or Overspent and its category strip. Saved so far sits above the strip.
-2. Tapping a finished poster opens that Month: same layout, no allowance, the ruler fully lit, "Months" returns to the landing at the same scroll position.
+1. Tap "Months". The drawer shows Saved so far and every finished Month as a poster with Left over or Overspent, whether its target was met, and its category strip.
+2. Tapping a poster opens that Month: same layout, no allowance, the ruler fully lit, "Months" returns to the drawer.
 3. Tapping a year marker opens a Year sheet: In, Out, Left over for the year and spending by category.
 
-Max taps: 1 to answer "how did October go?", 2 to see the year. Done: no reading required beyond the poster.
+Max taps: 2 to answer "how did October go?", 2 to see the year. Done: no reading required beyond the poster.
 
 ## F6. Month rollover
 
 Start: the clock passes the end of a Month.
 
-1. Opening the app shows a new live poster on top with recurring items already in place and Remaining computed. The previous Month has become a finished poster below it.
+1. Opening the app shows the new Live Month on Home with recurring items already in place, the default savings target applied and Spendable computed. The previous Month has become a finished poster in the drawer.
 2. The previous Month's leftover is now in Saved so far.
 3. No prompt, no action required.
 
 Done: nothing to do. The user should not even notice a transition happened.
+
+## F10. Set how much to save
+
+1. Home, tap the Target row. Type an amount, Save. The hero's Spendable and the daily allowance drop by that amount at once.
+2. Settings, "Keep aside every month": set the default. New Months start with it; a Month with its own target keeps it.
+3. In the Target sheet, "Use default" removes the override.
+
+Max taps: 3 plus typing. Done: the user sees the hero number change and the "Keeping $X aside" line under it.
 
 ## F7. Switch display currency
 
@@ -89,5 +97,4 @@ Done: the user trusts that their data is theirs.
 - Errors appear inline under the field, never as alerts.
 - A date is chosen with Today, Yesterday or a third option that reveals the field. Nobody types an ISO date on a phone by default.
 - Back and Close always work and never lose typed input without a second tap.
-- The hero number is visible without scrolling on a 375x667 screen, on the landing and inside a Month.
-- The slate never covers the last row: content has bottom padding that clears it.
+- The hero number and both add cards are visible without scrolling on a 375x667 screen.

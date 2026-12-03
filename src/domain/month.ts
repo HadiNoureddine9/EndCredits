@@ -79,25 +79,53 @@ function sameEntries(a: Entry[], b: Entry[]): boolean {
 export interface MonthTotals {
   income: number;
   spent: number;
+  /** Income minus spent. What actually stays at the end of the Month. */
   remaining: number;
+  /** What the user wants to keep aside this Month. */
+  target: number;
+  /** Remaining minus target. What can still be spent without touching the goal. Negative means the goal is at risk. */
+  spendable: number;
 }
 
-export function monthTotals(month: Month | undefined): MonthTotals {
+/**
+ * A Finished Month keeps the target it had: stamp the default onto every past Month that has none,
+ * so changing the default later never rewrites whether an old Month met its goal.
+ */
+export function freezeTargets(months: Record<MonthKey, Month>, now: MonthKey, defaultTarget: number): Record<MonthKey, Month> {
+  let changed = false;
+  const out: Record<MonthKey, Month> = {};
+  for (const [k, m] of Object.entries(months)) {
+    if (k < now && m.savingsTargetMinor === undefined) {
+      out[k] = { ...m, savingsTargetMinor: defaultTarget };
+      changed = true;
+    } else out[k] = m;
+  }
+  return changed ? out : months;
+}
+
+/** The Month's own target if set, else the default from Settings, else 0. */
+export function savingsTarget(month: Month | undefined, defaultTarget = 0): number {
+  return month?.savingsTargetMinor ?? defaultTarget;
+}
+
+export function monthTotals(month: Month | undefined, defaultTarget = 0): MonthTotals {
   let income = 0;
   let spent = 0;
   for (const e of month?.entries ?? []) {
     if (e.kind === 'income') income += e.amountMinor;
     else spent += e.amountMinor;
   }
-  return { income, spent, remaining: income - spent };
+  const remaining = income - spent;
+  const target = savingsTarget(month, defaultTarget);
+  return { income, spent, remaining, target, spendable: remaining - target };
 }
 
-/** The smart number: what you can spend per day until the month ends. Null when `today` is not in this month. */
-export function dailyAllowance(month: Month, today: string): number | null {
+/** The smart number: what you can spend per day until the month ends without touching the savings target. Null when `today` is not in this month. */
+export function dailyAllowance(month: Month, today: string, defaultTarget = 0): number | null {
   if (monthOf(today) !== month.key) return null;
-  const { remaining } = monthTotals(month);
-  if (remaining <= 0) return 0;
-  return Math.floor(remaining / daysLeftInMonth(today));
+  const { spendable } = monthTotals(month, defaultTarget);
+  if (spendable <= 0) return 0;
+  return Math.floor(spendable / daysLeftInMonth(today));
 }
 
 export interface CategoryTotal {

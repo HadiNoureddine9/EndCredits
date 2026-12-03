@@ -6,7 +6,7 @@ import type { EntryKind } from '@/domain/types';
 import { useStore } from '@/store/use-store';
 
 import { CategoryBars } from './category-bars';
-import { monthName } from './poster';
+import { monthName } from './month-hero';
 import { Section } from './section';
 import { Sheet } from './sheet';
 import { Stats } from './stats';
@@ -33,9 +33,15 @@ export function YearSheet({ year, onClose }: { year: number; onClose: () => void
       totals: done.reduce<MonthTotals>(
         (acc, key) => {
           const t = monthTotals(months[key]);
-          return { income: acc.income + t.income, spent: acc.spent + t.spent, remaining: acc.remaining + t.remaining };
+          return {
+            income: acc.income + t.income,
+            spent: acc.spent + t.spent,
+            remaining: acc.remaining + t.remaining,
+            target: acc.target + t.target,
+            spendable: acc.spendable + t.spendable,
+          };
         },
-        { income: 0, spent: 0, remaining: 0 },
+        { income: 0, spent: 0, remaining: 0, target: 0, spendable: 0 },
       ),
       spentByCategory: sum('expense'),
       incomeByCategory: sum('income'),

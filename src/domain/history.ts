@@ -28,8 +28,14 @@ export function yearSummary(data: AppData, year: number): YearSummary {
     return { key, exists: m !== undefined, ...monthTotals(m) };
   });
   const totals = months.reduce<MonthTotals>(
-    (acc, m) => ({ income: acc.income + m.income, spent: acc.spent + m.spent, remaining: acc.remaining + m.remaining }),
-    { income: 0, spent: 0, remaining: 0 },
+    (acc, m) => ({
+      income: acc.income + m.income,
+      spent: acc.spent + m.spent,
+      remaining: acc.remaining + m.remaining,
+      target: acc.target + m.target,
+      spendable: acc.spendable + m.spendable,
+    }),
+    { income: 0, spent: 0, remaining: 0, target: 0, spendable: 0 },
   );
   const sumByCategory = (kind: EntryKind): CategoryTotal[] => {
     const acc = new Map<CategoryTotal['categoryId'], number>();

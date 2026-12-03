@@ -13,7 +13,7 @@ import { useStore } from '@/store/use-store';
 
 SplashScreen.preventAutoHideAsync();
 
-/** One dark theme, one stack: Months (index) on the bottom, a Month or Settings pushed from the right. */
+/** One dark theme, one stack: Home (the Live Month) on the bottom, a finished Month or Settings pushed from the right. */
 export default function RootLayout() {
   const theme = useTheme();
   const hydrated = useStore((s) => s.hydrated);
@@ -34,7 +34,7 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style="light" />
-      <Stage>
+      <Stage rail={ready}>
         {ready ? (
           <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', cardStyle: [styles.card, { backgroundColor: theme.bg }] }}>
             <Stack.Screen name="index" />

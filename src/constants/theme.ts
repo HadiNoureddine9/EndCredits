@@ -99,9 +99,9 @@ export const Type = {
 
   /** Status line. */
   statusCaps: { ...caps, fontSize: 15, lineHeight: 20, letterSpacing: 0.9 },
-  /** Slate buttons and sheet buttons. */
-  slateCaps: { ...caps, fontWeight: '700', fontSize: 17, lineHeight: 20, letterSpacing: 1.4 },
-  /** The "Months" back link. */
+  /** Buttons and the title on an add card. */
+  buttonCaps: { ...caps, fontWeight: '700', fontSize: 17, lineHeight: 20, letterSpacing: 1.4 },
+  /** The "Months" back link and the Months button. */
   backCaps: { ...caps, fontWeight: '500', fontSize: 14, lineHeight: 20, letterSpacing: 1.4 },
   /** Section labels, poster tags, field labels. */
   caps: { ...caps, fontSize: 11, lineHeight: 14, letterSpacing: 1.3 },
@@ -138,10 +138,8 @@ export const Space = {
   strip: 10,
   sheet: 20,
   section: 22,
-  /** The slate's distance from the bottom edge. */
-  slateBottom: 16,
-  /** Bottom padding so content scrolls clear of the slate. */
-  slateClearance: 110,
+  /** Inside an add card. */
+  card: 14,
   /** Vertical padding of a row. */
   row: 11,
   /** The stage around the phone column on wide screens. */
@@ -186,13 +184,23 @@ export const Size = {
   sparkDot: 6,
   /** The invisible blob whose shadow is a radial glow. */
   glowBlob: 1,
+  /** The Months drawer on a phone and the rail on a wide screen. */
+  rail: 300,
+  /** The glyph before "Months" on the Home button. */
+  monthsGlyph: 14,
+} as const;
+
+/** Window widths at which the layout changes. */
+export const Breakpoint = {
+  /** Wider than this the Months drawer is a persistent rail left of the column. */
+  rail: 900,
 } as const;
 
 /**
  * Sheets slide; this is how long, and how long to wait before focusing a field inside one. `disarm`: how long a
  * destructive button stays on its second-tap title. `notice`: how long a one-line confirmation stays on screen.
  */
-export const Motion = { sheet: 300, fade: 400, hover: 250, disarm: 3000, notice: 4000 } as const;
+export const Motion = { sheet: 300, drawer: 260, fade: 400, hover: 250, disarm: 3000, notice: 4000 } as const;
 
 /**
  * Character counts past which money changes how it fits. `stat` and `meta`: compact notation ("$1.3M") in stats, the
@@ -214,6 +222,8 @@ export const Opacity = {
   backdrop: 0.6,
   /** Lit ruler marks. */
   lit: 0.8,
+  /** The hint line on the accent add card. */
+  hint: 0.72,
 } as const;
 
 /** Box and text shadows. The only glows in the app. */

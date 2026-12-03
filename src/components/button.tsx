@@ -57,7 +57,7 @@ export function Button({ title, variant = 'primary', confirmTitle, beforeArm, on
         disabled && styles.disabled,
         pressed && styles.pressed,
       ]}>
-      <ThemedText type="slateCaps" color={variant === 'primary' ? 'onLamp' : destructive ? 'over' : 'fg'} numberOfLines={1}>
+      <ThemedText type="buttonCaps" color={variant === 'primary' ? 'onLamp' : destructive ? 'over' : 'fg'} numberOfLines={1}>
         {armed && confirmTitle ? confirmTitle : title}
       </ThemedText>
     </Pressable>

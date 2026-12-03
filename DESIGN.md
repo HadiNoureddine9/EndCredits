@@ -9,11 +9,11 @@ A dark cinema where each month is a film. You walk in on the montage: the curren
 ## Principles
 
 1. **Numbers at poster scale.** The amount is the content. Labels are small, tracked, uppercase, and serve the number.
-2. **The landing is the montage.** The app opens on the strip of months. There is no tab bar and no separate history: the strip is the history.
+2. **Home is the Live Month.** The app opens on this month alone: hero, two add cards, then the entries. Finished months live in the Months drawer (a rail on wide screens), each still a poster. There is no tab bar.
 3. **One light source.** One accent, tungsten amber, used for the primary action, the lit part of the day ruler, and the glow behind the hero number. Nothing else is amber.
 4. **Dark by choice.** A single dark theme. No light mode. The stage behind the phone column on wide screens is darker than the app.
 5. **Time is visible.** Every live month shows a day ruler, one mark per day, lit up to today, today taller. The status line says "Day 11 of 30".
-6. **Quick add is always one tap away.** A bottom slate with "+ Expense" (accent) and "+ In" (quiet) on the landing and inside a live month. No floating circle.
+6. **Quick add is always one tap away.** Two cards directly under the hero on Home: "Add expense" (accent) and "Add income" (quiet), each with a one-line hint. No floating circle, no bottom slate.
 7. **Type carries the personality.** Month names in a high-contrast italic serif. Numbers in a condensed grotesk. Everything else in the matching grotesk.
 8. **Motion is light, not decoration.** Entering a month is a push from the right. The hero number may settle in with a short fade. Posters lift 2px on hover. Nothing loops.
 
@@ -63,13 +63,13 @@ Hero and poster numbers show cents at half size in `fg2`, superscript-aligned, a
 
 ## Screens
 
-**Landing (Months)**: top row with the status line and a gear. Then "Saved so far" with a small climbing line across finished months. Then the strip: a year marker (italic, hairline), the live poster, then finished posters newest first, with a year marker whenever the year changes. Bottom slate.
+**Home (Live Month)**: top row with a "Months" button (opens the drawer), the status line and the gear. Then the hero: caption "Spendable", the number, "$83 a day for 20 more days", then a `small` line "Keeping $500 aside · $2,000 left in total", the day ruler. Then the two add cards side by side. Then the stats line (In, Out, Saved so far). Then credits (Out, In). The savings target is editable from a small "Target" row above Out: tapping it opens a sheet with the amount, a note "Default for every month is $500, set in Settings", and "Use default".
 
-**Live poster**: month name, tag "Remaining" (or "Overspent" in `over`), the number, "$83.77 a day for 20 more days", the day ruler, the category strip, and a meta line "In $3,000 · Out $1,324 · top categories".
+**Months drawer**: slides in from the left on phones, a persistent 300px rail on screens wider than 900px. "Saved so far" with the climbing line on top, then year markers and finished posters newest first. Tapping a poster opens that Month and closes the drawer. The Live Month is not in the drawer; Home is the Live Month.
 
-**Finished poster**: name, tag "Left over" or "Overspent", the number, the category strip, the meta line. Shorter than the live one.
+**Finished poster**: name, tag "Left over" or "Overspent", the number, a `small` line "Target was $500" when a target existed (in `in` color when met, `over` when missed), the category strip, the meta line.
 
-**Month**: hero with a "Months" back link and the status line, the name with the year small and upright in `fg3`, tag, the number, the allowance line, the day ruler with "Nov 1 / Today / Nov 30" under it, and three stats (In, Out, Saved). Below, "credits": section "Out" with its total on the right, rows newest first, then "In". Bottom slate. A finished month has no allowance line, no slate on top of the hero but still the slate (you can log late), and the ruler fully lit.
+**Finished Month** (opened from the drawer): same layout as Home with a "Months" back link, the name with the year small and upright in `fg3`, caption "Left over" or "Overspent", the number, the "Target was" line, the ruler fully lit, no allowance line, the two add cards (you can log late), then credits.
 
 **Row**: 28px category circle (icon in the category color on a dark tint of it), title and a `small` subtitle, amount right in `num`. Free entries get a neutral dot circle so text stays aligned.
 
@@ -84,6 +84,7 @@ Hero and poster numbers show cents at half size in `fg2`, superscript-aligned, a
 - A light theme
 - Tab bars
 - Floating circular buttons
+- Bottom slates
 - Any blue
 - Cards inside cards
 - System font for anything the type table covers
