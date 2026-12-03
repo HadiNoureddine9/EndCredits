@@ -198,7 +198,7 @@ export default function SettingsScreen() {
         <Button variant="destructive" title="Erase all data" confirmTitle="Tap again to erase everything" onPress={reset} />
 
         <ThemedText type="small" color="fg3" style={styles.footer}>
-          Budget Tracker · kept on this device
+          End Credits · kept on this device
         </ThemedText>
       </View>
 

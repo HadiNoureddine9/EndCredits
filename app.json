@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Budget Tracker",
-    "slug": "budgetTracker",
+    "name": "End Credits",
+    "slug": "end-credits",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "budgettracker",
+    "scheme": "endcredits",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"

@@ -1,4 +1,4 @@
-# Budget Tracker
+# End Credits
 
 A deliberately simple personal budgeting app: you set what comes in and goes out every month, then log the rest as it happens. Exists because existing apps bury the basics under features.
 

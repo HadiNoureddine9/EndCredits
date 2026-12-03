@@ -1,6 +1,6 @@
-# Budget Tracker
+# End Credits
 
-A deliberately simple, local-first monthly budget with a cinematic face: the app opens on a film strip of months, each one a poster with the number that defined it. Web first, iOS and Android from the same codebase.
+End Credits is a deliberately simple, local-first monthly budget with a cinematic face: the app opens on a film strip of months, each one a poster with the number that defined it. Web first, iOS and Android from the same codebase.
 
 - **Zero backend.** All data lives on the device (browser storage on web, app storage on mobile) as one JSON document. Nothing is sent anywhere.
 - **Month by month.** Set your recurring income and expenses once. Every new Month opens with them already in place; you log the rest as it happens.
@@ -17,6 +17,10 @@ Two Claude Code agents live in `.claude/agents` and form the UI loop:
 - **ux-tester** never edits code. It starts from a wiped browser, runs every flow counting taps, breaks things on purpose, and writes a prioritized report to `docs/ux/`.
 
 Run the designer, then the tester, then hand the report back to the designer.
+
+## Store listing
+
+Title: End Credits. Subtitle: Daily budget, one number. One line: it tells you what you can spend today.
 
 ## Stack
 
