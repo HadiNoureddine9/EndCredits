@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="78%" r="60%">
+      <stop offset="0%" stop-color="#FFB347" stop-opacity="0.42"/>
+      <stop offset="45%" stop-color="#FFB347" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FFB347" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141216"/>
+      <stop offset="100%" stop-color="#0B0A0C"/>
+    </linearGradient>
+    <filter id="blur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+
+  <!-- credits rolling up: dim lines fading toward the top, the last line lit -->
+  <g fill="#F3EEE6">
+    <rect x="312" y="196" width="400" height="34" rx="17" opacity="0.10"/>
+    <rect x="262" y="286" width="500" height="34" rx="17" opacity="0.16"/>
+    <rect x="352" y="376" width="320" height="34" rx="17" opacity="0.24"/>
+    <rect x="232" y="466" width="560" height="34" rx="17" opacity="0.34"/>
+    <rect x="322" y="556" width="380" height="34" rx="17" opacity="0.48"/>
+  </g>
+
+  <!-- the lit line: the number you kept -->
+  <rect x="212" y="662" width="600" height="110" rx="55" fill="#FFB347" opacity="0.55" filter="url(#blur)"/>
+  <rect x="212" y="662" width="600" height="110" rx="55" fill="#FFB347"/>
+
+  <!-- day ruler under it -->
+  <g fill="#FFB347">
+    <rect x="212" y="826" width="34" height="22" rx="5" opacity="0.9"/>
+    <rect x="258" y="826" width="34" height="22" rx="5" opacity="0.9"/>
+    <rect x="304" y="826" width="34" height="22" rx="5" opacity="0.9"/>
+    <rect x="350" y="826" width="34" height="22" rx="5" opacity="0.9"/>
+    <rect x="396" y="820" width="34" height="34" rx="5" fill="#F3EEE6"/>
+  </g>
+  <g fill="#F3EEE6" opacity="0.14">
+    <rect x="442" y="826" width="34" height="22" rx="5"/>
+    <rect x="488" y="826" width="34" height="22" rx="5"/>
+    <rect x="534" y="826" width="34" height="22" rx="5"/>
+    <rect x="580" y="826" width="34" height="22" rx="5"/>
+    <rect x="626" y="826" width="34" height="22" rx="5"/>
+    <rect x="672" y="826" width="34" height="22" rx="5"/>
+    <rect x="718" y="826" width="34" height="22" rx="5"/>
+    <rect x="764" y="826" width="34" height="22" rx="5"/>
+  </g>
+</svg>
