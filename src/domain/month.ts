@@ -159,15 +159,17 @@ export function sortEntries(entries: readonly Entry[]): Entry[] {
 }
 
 /**
- * Keys of Months that should exist but don't: everything after the earliest existing key up to `now`, minus the ones
- * already present. Never includes an existing key, so callers can open each result without overwriting anything.
+ * Keys of Months that should exist but don't: from `from` (the Month the app was first used in; falls back to the
+ * earliest existing key) up to `now`, minus the ones already present. Months the user added by hand further back
+ * do not widen this range. Never includes an existing key, so callers can open each result without overwriting anything.
  * Keys after `now` (a wrong device clock) are ignored. Empty when nothing exists yet: the first Month opens on its own.
  */
-export function missingMonthKeys(existing: readonly MonthKey[], now: MonthKey): MonthKey[] {
+export function missingMonthKeys(existing: readonly MonthKey[], now: MonthKey, from?: MonthKey): MonthKey[] {
   const past = existing.filter((k) => k <= now).sort();
-  if (past.length === 0) return [];
+  const start = from ?? past[0];
+  if (!start || start > now) return [];
   const have = new Set(past);
-  return monthKeysBetween(past[0], now).filter((k) => !have.has(k));
+  return [start, ...monthKeysBetween(start, now)].filter((k) => !have.has(k));
 }
 
 /** Month keys strictly after `from` up to and including `to`. Empty when `from` >= `to`. */

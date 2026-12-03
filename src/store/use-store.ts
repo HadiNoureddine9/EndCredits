@@ -38,6 +38,8 @@ interface Actions {
 
   /** Make sure the Month exists and, if it is the current one, matches the Recurring list. */
   ensureMonth: (key: MonthKey) => void;
+  /** Open a Finished Month the user wants to fill in after the fact, with the Recurrings already in it. No-op if it exists or is in the future. */
+  addPastMonth: (key: MonthKey) => void;
 
   addEntry: (month: MonthKey, input: EntryInput) => Id;
   updateEntry: (month: MonthKey, id: Id, patch: Partial<EntryInput>) => void;
@@ -90,15 +92,24 @@ export const useStore = create<Store>()(
             const now = currentMonth();
             if (key > now) return d;
             let next = d;
+            if (!next.settings.firstMonth) next = { ...next, settings: { ...next.settings, firstMonth: now } };
             // Months the app was never opened in still happened: open them with their Recurrings so Saved stays honest.
             // `missingMonthKeys` never returns an existing key, so nothing already recorded is touched.
-            for (const gap of missingMonthKeys(Object.keys(d.months), now)) {
+            for (const gap of missingMonthKeys(Object.keys(d.months), now, next.settings.firstMonth)) {
               next = { ...next, months: { ...next.months, [gap]: openMonth(gap, next.recurring) } };
             }
             if (!next.months[key]) next = withMonth(next, key, (m) => m);
             const frozen = freezeTargets(next.months, now, next.settings.savingsTargetMinor ?? 0);
             if (frozen !== next.months) next = { ...next, months: frozen };
             return key === now ? syncCurrentMonth(next) : next;
+          }),
+
+        addPastMonth: (key) =>
+          mutate((d) => {
+            const now = currentMonth();
+            if (key >= now || d.months[key]) return d;
+            const month = { ...openMonth(key, d.recurring), savingsTargetMinor: d.settings.savingsTargetMinor ?? 0 };
+            return { ...d, months: { ...d.months, [key]: month } };
           }),
 
         addEntry: (month, input) => {

@@ -70,6 +70,8 @@ export interface Settings {
   /** How many units of Local Currency one unit of Home Currency buys. */
   localRate: number | null;
   display: 'home' | 'local';
+  /** The Month the app was first used in. Skipped months are only filled in from here. */
+  firstMonth?: MonthKey;
   /** Default amount to keep aside every Month. A Month can override it. */
   savingsTargetMinor?: number;
   /** Last Category picked per kind, so the next form opens on it. */

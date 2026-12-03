@@ -74,7 +74,7 @@ export function TargetSheet({ month, onClose }: { month: MonthKey; onClose: () =
   const fallback = defaultTarget > 0 ? `Default for every month is ${wholeUnits(format(defaultTarget))}, set in Settings` : 'No default is set in Settings';
   return (
     <AmountSheet
-      title="Target"
+      title="Save each month"
       initialMinor={current}
       note={fallback}
       explain={`What to keep aside in ${monthLabel(month)}. Spendable and the daily allowance leave it untouched.`}
@@ -101,7 +101,7 @@ export function DefaultTargetSheet({ onClose }: { onClose: () => void }) {
   const updateSettings = useStore((s) => s.updateSettings);
   return (
     <AmountSheet
-      title="Keep aside"
+      title="Save each month"
       initialMinor={defaultTarget}
       note="Every month, unless a Month sets its own"
       explain="New Months start with this target. A Month with its own target keeps it. Leave it empty to keep nothing aside."

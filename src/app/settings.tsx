@@ -150,7 +150,7 @@ export default function SettingsScreen() {
         <Section label="Every month">
           <Row title="Recurring Income and Expenses" subtitle={recurringCount === 0 ? 'None set yet' : `${recurringCount} Recurring`} right={edit} onPress={() => setRecurring(true)} />
           <Row
-            title="Keep aside every month"
+            title="Save each month"
             subtitle={defaultTarget > 0 ? `${targetText} · every new Month starts with it` : 'Nothing kept aside yet'}
             right={edit}
             onPress={() => setKeepAside(true)}

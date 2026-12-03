@@ -96,6 +96,8 @@ export const Type = {
   statNum: { ...num, fontWeight: '600', fontSize: 22, lineHeight: 26 },
   /** Row amounts. */
   num: { ...num, fontWeight: '600', fontSize: 20, lineHeight: 24 },
+  /** The total on an In or Out summary card (`num` at 28). */
+  summaryNum: { ...num, fontWeight: '600', fontSize: 28, lineHeight: 32 },
 
   /** Status line. */
   statusCaps: { ...caps, fontSize: 15, lineHeight: 20, letterSpacing: 0.9 },
@@ -188,6 +190,8 @@ export const Size = {
   rail: 300,
   /** The glyph before "Months" on the Home button. */
   monthsGlyph: 14,
+  /** How far back "Add a past month" offers: two years. */
+  pastMonths: 24,
 } as const;
 
 /** Window widths at which the layout changes. */

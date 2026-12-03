@@ -66,10 +66,24 @@ Start: the clock passes the end of a Month.
 
 Done: nothing to do. The user should not even notice a transition happened.
 
+## F11. Fill in a past month
+
+1. Months drawer, "Add a past month". Pick a month from a list of the ones that don't exist yet, newest first, going back two years.
+2. The month opens with the recurring income and expenses already in it and the default savings target. Log what else happened.
+
+Max taps: 3. Done: the month is a poster in the drawer and counts toward Saved so far.
+
+## F12. See In and Out in detail
+
+1. Home shows In and Out as summaries: the total, how many entries, the top categories.
+2. Tapping In or Out opens a sheet with every entry of that kind, newest first; tapping an entry edits it.
+
+Max taps: 1 to see the list. Done: Home stays short; detail is one tap away.
+
 ## F10. Set how much to save
 
 1. Home, tap the Target row. Type an amount, Save. The hero's Spendable and the daily allowance drop by that amount at once.
-2. Settings, "Keep aside every month": set the default. New Months start with it; a Month with its own target keeps it.
+2. Settings, "Save each month": set the default. New Months start with it; a Month with its own target keeps it.
 3. In the Target sheet, "Use default" removes the override.
 
 Max taps: 3 plus typing. Done: the user sees the hero number change and the "Keeping $X aside" line under it.

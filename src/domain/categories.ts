@@ -37,6 +37,7 @@ export function nextSortOrder(existing: readonly Category[]): number {
 export function defaultCategories(): Category[] {
   const expense: [CategoryId, string, string][] = [
     ['food', 'Food', 'silverware-fork-knife'],
+    ['coffee', 'Coffee shop', 'coffee'],
     ['transport', 'Transport', 'car'],
     ['home', 'Home', 'home'],
     ['health', 'Health', 'heart-pulse'],

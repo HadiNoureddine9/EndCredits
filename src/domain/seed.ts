@@ -65,6 +65,10 @@ export function isAppData(value: unknown, now: string = currentMonth()): value i
 export function migrate(input: AppData): AppData {
   const data = { ...input, settings: { ...DEFAULT_SETTINGS, ...input.settings } };
   if (!Array.isArray(data.categories)) data.categories = defaultCategories();
+  if (!data.settings.firstMonth) {
+    const earliest = Object.keys(data.months).filter((k) => k <= currentMonth()).sort()[0];
+    if (earliest) data.settings.firstMonth = earliest;
+  }
   data.schemaVersion = SCHEMA_VERSION;
   return data;
 }

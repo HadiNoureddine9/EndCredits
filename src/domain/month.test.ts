@@ -158,6 +158,9 @@ describe('month', () => {
     expect(missingMonthKeys(['2026-09'], '2026-11')).toEqual(['2026-10', '2026-11']);
     expect(missingMonthKeys([], '2026-11')).toEqual([]);
     expect(missingMonthKeys(['2026-10', '2027-03'], '2026-11')).toEqual(['2026-11']);
+    // a hand-added month far back does not widen the range when firstMonth is known
+    expect(missingMonthKeys(['2025-10', '2026-11'], '2026-12', '2026-11')).toEqual(['2026-12']);
+    expect(missingMonthKeys([], '2026-12', '2026-11')).toEqual(['2026-11', '2026-12']);
   });
 
   it('lists the month keys between two months', () => {

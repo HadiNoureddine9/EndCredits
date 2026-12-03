@@ -11,6 +11,8 @@ import type { MonthKey } from '@/domain/types';
 import { useTheme } from '@/hooks/use-theme';
 import { useStore } from '@/store/use-store';
 
+import { Button } from './button';
+import { PastMonthSheet } from './past-month-sheet';
 import { Poster } from './poster';
 import { SavedLine } from './saved-line';
 import { ThemedText } from './themed-text';
@@ -38,8 +40,8 @@ export function consumeDrawerRequest(): boolean {
 const posterWidth = Size.rail - (Space.posterGutter + Space.poster + Size.hairline) * 2;
 
 /**
- * The drawer's content: "Saved so far" with the climbing line, then year markers and finished posters newest first.
- * The Live Month is not here; Home is the Live Month.
+ * The drawer's content: "Saved so far" with the climbing line, then year markers and finished posters newest first,
+ * then "Add a past month". The Live Month is not here; Home is the Live Month.
  */
 function MonthsList({ onOpen, onClose }: { onOpen: (m: MonthKey) => void; onClose?: () => void }) {
   const data = useStore((s) => s.data);
@@ -53,6 +55,7 @@ function MonthsList({ onOpen, onClose }: { onOpen: (m: MonthKey) => void; onClos
   );
   const saved = history[history.length - 1] ?? 0;
   const [year, setYear] = useState<number | null>(null);
+  const [past, setPast] = useState(false);
 
   return (
     <>
@@ -81,7 +84,11 @@ function MonthsList({ onOpen, onClose }: { onOpen: (m: MonthKey) => void; onClos
           );
         })
       )}
+      <View style={styles.past}>
+        <Button title="Add a past month" variant="quiet" onPress={() => setPast(true)} />
+      </View>
       {year !== null && <YearSheet year={year} onClose={() => setYear(null)} />}
+      {past && <PastMonthSheet onPick={onOpen} onClose={() => setPast(false)} />}
     </>
   );
 }
@@ -165,5 +172,6 @@ const styles = StyleSheet.create({
   list: { paddingTop: Space.posterGutter, paddingHorizontal: Space.posterGutter, paddingBottom: Space.gutter, gap: Space.strip },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Space.sm, paddingTop: Space.sm },
   empty: { paddingHorizontal: Space.sm, paddingTop: Space.md },
+  past: { paddingTop: Space.sm },
   pressed: { opacity: Opacity.pressed },
 });

@@ -41,7 +41,7 @@ What is left in a Month: its income minus its expenses. Can go below zero.
 _Avoid_: Balance, left, available
 
 **Savings Target**:
-The amount the user wants to keep aside in a Month. A default lives in Settings; any Month can override it.
+The amount the user wants to keep aside in a Month. A default lives in Settings; any Month can override it; a Finished Month keeps the target it had. Shown on screen as "Save each month".
 _Avoid_: Goal, budget, savings plan
 
 **Spendable**:

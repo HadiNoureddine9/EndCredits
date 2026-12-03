@@ -16,11 +16,11 @@ type Props = {
   onPress: () => void;
 };
 
-/** "Target · $500" or "No target", with where it comes from. Tapping opens the Target sheet. */
+/** "Save each month · $500", with where it comes from. Tapping opens the "Save each month" sheet. */
 export function TargetRow({ totals, overridden, live, onPress }: Props) {
   const format = useFormatMoney();
   const amount = wholeUnits(format(totals.target, { compact: format(totals.target).length > Fit.meta }));
-  const title = totals.target > 0 ? `Target · ${amount}` : 'No target';
+  const title = totals.target > 0 ? `Save each month · ${amount}` : 'Save each month';
   const subtitle = overridden ? `Set for this Month only` : totals.target > 0 ? 'The default from Settings' : live ? 'Keep some of this Month aside' : 'Nothing was kept aside';
   return (
     <View style={styles.wrap}>
