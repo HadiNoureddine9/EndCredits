@@ -58,6 +58,12 @@ npm run lint
 npm run build:web    # static site in dist/
 ```
 
+## Running natively
+
+- **On your phone now:** `npx expo start --go --lan`, then scan the QR with Expo Go (free, no account).
+- **Installable Android APK:** `npx eas-cli@latest build -p android --profile preview` (free Expo account; the build runs in Expo's cloud, no Android Studio needed).
+- **iOS:** simulator builds with `--profile preview`; real devices and TestFlight need the Apple Developer Program ($99/year).
+
 ## Deploying the website for free
 
 1. `npm run build:web`
