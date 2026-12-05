@@ -7,7 +7,7 @@ import { CategoryBars } from '@/components/category-bars';
 import { Chips } from '@/components/chips';
 import { MoneyText, wholeUnits } from '@/components/money-text';
 import { monthName } from '@/components/month-hero';
-import { consumeDrawerRequest, requestDrawer } from '@/components/months-drawer';
+import { consumeDrawerRequest, useMenuBack } from '@/components/months-drawer';
 import { Row } from '@/components/row';
 import { ClimbingLine } from '@/components/saved-line';
 import { Screen } from '@/components/screen';
@@ -51,11 +51,7 @@ export default function AnalyticsScreen() {
     }, []),
   );
 
-  const back = () => {
-    requestDrawer();
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
-  };
+  const back = useMenuBack('Menu');
   const open = (p: MonthPoint) => (p.finished ? router.push({ pathname: '/month', params: { m: p.key } }) : router.dismissTo('/'));
   const whole = (n: number) => wholeUnits(format(n, { compact: format(n).length > Fit.meta }));
   const chartWidth = Math.min(width, MaxColumnWidth) - Space.gutter * 2;
@@ -63,7 +59,7 @@ export default function AnalyticsScreen() {
   return (
     <Screen>
       <View style={styles.page}>
-        <BackLink label="Months" onPress={back} />
+        <BackLink label={back.label} onPress={back.onPress} />
 
         <View>
           <ThemedText type="caps" color="fg2">

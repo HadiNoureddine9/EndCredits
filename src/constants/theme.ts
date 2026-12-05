@@ -163,8 +163,6 @@ export const Size = {
   rowMin: 50,
   button: 52,
   input: 52,
-  gear: 36,
-  gearGlyph: 16,
   grabberWidth: 36,
   grabberHeight: 4,
   /** Day ruler marks: poster, hero; today is taller by `rulerLift`. */
@@ -192,17 +190,20 @@ export const Size = {
   chartDot: 8,
   /** The invisible blob whose shadow is a radial glow. */
   glowBlob: 1,
-  /** The Months drawer on a phone and the rail on a wide screen. */
+  /** The drawer on a phone and the rail on a wide screen. */
   rail: 300,
-  /** The glyph before "Months" on the Home button. */
-  monthsGlyph: 14,
+  /** The three-line glyph on Home's "Menu" button. */
+  menuGlyph: 18,
+  /** Icons on the drawer's nav rows, and the bar that marks the current page's row. */
+  navGlyph: 20,
+  navMark: 3,
   /** How far back "Add a past month" offers: two years. */
   pastMonths: 24,
 } as const;
 
 /** Window widths at which the layout changes. */
 export const Breakpoint = {
-  /** Wider than this the Months drawer is a persistent rail left of the column. */
+  /** Wider than this the drawer is a persistent rail left of the column. */
   rail: 900,
 } as const;
 

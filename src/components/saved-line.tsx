@@ -1,42 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Fit, Opacity, Size, Space } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-
-import { MoneyText } from './money-text';
-import { ThemedText } from './themed-text';
 
 /** One point of the climbing line: the running total after a Month, and whether that Month is the live one. */
 export type SavedPoint = { value: number; live: boolean };
-
-type Props = {
-  saved: number;
-  /** Saved so far after each recorded month, oldest first. The line climbs through them. */
-  points: SavedPoint[];
-  /** Tapping opens Analytics. */
-  onPress?: () => void;
-};
-
-/** "Saved so far" with the total in `in` and a small climbing line across the recorded months. */
-export function SavedLine({ saved, points, onPress }: Props) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={onPress ? 'Saved so far' : undefined}
-      accessibilityHint={onPress ? 'Opens Analytics' : undefined}
-      style={({ pressed }) => [styles.line, pressed && styles.pressed]}>
-      <View>
-        <ThemedText type="caps" color="fg2">
-          Saved so far
-        </ThemedText>
-        <MoneyText amount={saved} type="savedNum" color={saved < 0 ? 'over' : 'in'} fit={Fit.stat} whole style={styles.value} />
-      </View>
-      {points.length > 0 && <ClimbingLine points={points} width={Size.sparkWidth} height={Size.sparkHeight} stroke={Size.sparkStroke} dot={Size.sparkDot} />}
-    </Pressable>
-  );
-}
 
 type LineProps = { points: SavedPoint[]; width: number; height: number; stroke: number; dot: number };
 
@@ -95,9 +62,3 @@ export function ClimbingLine({ points, width: w, height: h, stroke, dot }: LineP
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.posterGutter, paddingTop: Space.posterGutter, paddingBottom: Space.unit / 2, paddingHorizontal: Space.sm },
-  value: { marginTop: Space.xs },
-  pressed: { opacity: Opacity.pressed },
-});

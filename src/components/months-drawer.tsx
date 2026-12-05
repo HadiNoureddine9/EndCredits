@@ -12,10 +12,10 @@ import { useTheme } from '@/hooks/use-theme';
 import { useStore } from '@/store/use-store';
 
 import { Button } from './button';
+import { DrawerNav, type NavPage } from './drawer-nav';
 import { PastMonthSheet } from './past-month-sheet';
 import { Poster } from './poster';
-import { Row } from './row';
-import { SavedLine } from './saved-line';
+import { ClimbingLine } from './saved-line';
 import { ThemedText } from './themed-text';
 import { YearMarker } from './year-marker';
 import { YearSheet } from './year-sheet';
@@ -26,7 +26,7 @@ export function useRail(): boolean {
   return Platform.OS === 'web' && width > Breakpoint.rail;
 }
 
-/** Set by a finished Month's "Months" link so Home opens the drawer when it comes back into focus. */
+/** Set by a back link (see `useMenuBack`) so Home opens the drawer when it comes back into focus. */
 let reopen = false;
 export function requestDrawer() {
   reopen = true;
@@ -39,19 +39,32 @@ export function consumeDrawerRequest(): boolean {
 
 /** Width inside a poster in the drawer, for the number to fit. */
 const posterWidth = Size.rail - (Space.posterGutter + Space.poster + Size.hairline) * 2;
+/** The climbing line under "Months" spans the drawer inside its padding. */
+const lineWidth = Size.rail - (Space.posterGutter + Space.sm + Size.hairline) * 2;
 
-type ListProps = { onOpen: (m: MonthKey) => void; onAnalytics: () => void; onClose?: () => void };
+/** Which nav row a path belongs to; a finished Month marks none. */
+function pageOf(pathname: string): NavPage | null {
+  if (pathname === '/') return 'home';
+  if (pathname === '/analytics') return 'analytics';
+  if (pathname === '/settings') return 'settings';
+  return null;
+}
+
+type ListProps = { onGo: (page: NavPage) => void; onOpen: (m: MonthKey) => void; onClose?: () => void };
 
 /**
- * The drawer's content: "Saved so far" with the climbing line (tap for Analytics), the Analytics row, then year
- * markers and finished posters newest first, then "Add a past month". The Live Month is not here; Home is the Live Month.
+ * The drawer's content: the nav block ("This month", "Analytics" with Saved so far, "Settings"), then the "Months"
+ * label, the climbing line, year markers and finished posters newest first, then "Add a past month". The Live Month
+ * is not among the posters; "This month" is Home, and Home is the Live Month.
  */
-function MonthsList({ onOpen, onAnalytics, onClose }: ListProps) {
+function DrawerList({ onGo, onOpen, onClose }: ListProps) {
+  const theme = useTheme();
+  const pathname = usePathname();
   const data = useStore((s) => s.data);
   const current = currentMonth();
   const defaultTarget = data.settings.savingsTargetMinor ?? 0;
   const finished = useMemo(() => closedMonths(data, current), [data, current]);
-  // Running total after each recorded month, oldest first, the live one last: the points of the Saved line.
+  // Running total after each recorded month, oldest first, the live one last: the points of the climbing line.
   const points = useMemo(() => monthSeries(data, current, defaultTarget).map((p) => ({ value: p.cumulative, live: !p.finished })), [data, current, defaultTarget]);
   const saved = points[points.length - 1]?.value ?? 0;
   const [year, setYear] = useState<number | null>(null);
@@ -59,26 +72,19 @@ function MonthsList({ onOpen, onAnalytics, onClose }: ListProps) {
 
   return (
     <>
-      <View style={styles.header}>
-        <ThemedText type="displayTitle">Months</ThemedText>
-        {onClose && (
+      {onClose && (
+        <View style={styles.header}>
           <Pressable onPress={onClose} hitSlop={Space.md} accessibilityRole="button" accessibilityLabel="Close" style={({ pressed }) => pressed && styles.pressed}>
             <ThemedText color="fg2">Close</ThemedText>
           </Pressable>
-        )}
-      </View>
-      <SavedLine saved={saved} points={points} onPress={onAnalytics} />
-      <View style={styles.analytics}>
-        <Row
-          title="Analytics"
-          subtitle="Saved so far, month by month"
-          right={
-            <ThemedText type="backCaps" color="fg2">
-              Open
-            </ThemedText>
-          }
-          onPress={onAnalytics}
-        />
+        </View>
+      )}
+      <DrawerNav current={pageOf(pathname)} saved={saved} onGo={onGo} />
+      <View style={[styles.months, { borderTopColor: theme.line }]}>
+        <ThemedText type="caps" color="fg2">
+          Months
+        </ThemedText>
+        {points.length > 0 && <ClimbingLine points={points} width={lineWidth} height={Size.sparkHeight} stroke={Size.sparkStroke} dot={Size.sparkDot} />}
       </View>
       {finished.length === 0 ? (
         <ThemedText type="small" color="fg2" style={styles.empty}>
@@ -106,30 +112,52 @@ function MonthsList({ onOpen, onAnalytics, onClose }: ListProps) {
 }
 
 /**
- * Opens a finished Month or Analytics. From inside either page the page is replaced, so "Months" always leads
- * back to Home.
+ * Goes where a drawer row or poster points. From Home a page is pushed; from any other page it replaces that page,
+ * so the back link always leads to Home. "This month" returns to Home; on Home it does nothing.
  */
-function useOpenPage() {
+function useGo() {
   const router = useRouter();
   const pathname = usePathname();
   const go = (target: Parameters<typeof router.push>[0]) => {
-    if (pathname === '/month' || pathname === '/analytics') router.replace(target);
-    else router.push(target);
+    if (pathname === '/') router.push(target);
+    else router.replace(target);
   };
   return {
+    page: (page: NavPage) => {
+      if (page === pageOf(pathname)) return;
+      if (page === 'home') router.dismissTo('/');
+      else go(page === 'analytics' ? '/analytics' : '/settings');
+    },
     month: (m: MonthKey) => go({ pathname: '/month', params: { m } }),
-    analytics: () => go('/analytics'),
+  };
+}
+
+/**
+ * The back link on Analytics, Settings and a finished Month. On a phone it returns to Home and opens the drawer, so
+ * the user lands where they came from; with the rail always visible it simply goes Home and says so.
+ */
+export function useMenuBack(label: string): { label: string; onPress: () => void } {
+  const router = useRouter();
+  const rail = useRail();
+  if (rail) return { label: 'This month', onPress: () => router.dismissTo('/') };
+  return {
+    label,
+    onPress: () => {
+      requestDrawer();
+      if (router.canGoBack()) router.back();
+      else router.replace('/');
+    },
   };
 }
 
 /** The persistent rail on wide screens, left of the phone column. */
 export function MonthsRail() {
   const theme = useTheme();
-  const open = useOpenPage();
+  const go = useGo();
   return (
     <View style={[styles.rail, { backgroundColor: theme.bg, borderColor: theme.line }]}>
       <ScrollView contentContainerStyle={styles.list}>
-        <MonthsList onOpen={open.month} onAnalytics={open.analytics} />
+        <DrawerList onGo={go.page} onOpen={go.month} />
       </ScrollView>
     </View>
   );
@@ -139,7 +167,7 @@ export function MonthsRail() {
 export function MonthsDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const go = useOpenPage();
+  const go = useGo();
   const [shown, setShown] = useState(open);
   const [progress] = useState(() => new Animated.Value(0));
   // Mount at once when asked to open; unmount only after the slide out has finished.
@@ -165,14 +193,14 @@ export function MonthsDrawer({ open, onClose }: { open: boolean; onClose: () => 
         <View style={styles.column} pointerEvents="box-none">
           <Animated.View style={[styles.panel, { backgroundColor: theme.panel, borderColor: theme.line, paddingTop: insets.top, transform: [{ translateX }] }]}>
             <ScrollView contentContainerStyle={[styles.list, { paddingBottom: Space.gutter + insets.bottom }]}>
-              <MonthsList
+              <DrawerList
+                onGo={(page) => {
+                  onClose();
+                  go.page(page);
+                }}
                 onOpen={(m) => {
                   onClose();
                   go.month(m);
-                }}
-                onAnalytics={() => {
-                  onClose();
-                  go.analytics();
                 }}
                 onClose={onClose}
               />
@@ -192,9 +220,9 @@ const styles = StyleSheet.create({
   panel: { width: Size.rail, flex: 1, borderRightWidth: Size.hairline },
   rail: { width: Size.rail, flexGrow: 0, flexShrink: 0, minHeight: 0, borderWidth: Size.hairline, borderRadius: Radius.column, overflow: 'hidden' },
   list: { paddingTop: Space.posterGutter, paddingHorizontal: Space.posterGutter, paddingBottom: Space.gutter, gap: Space.strip },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Space.sm, paddingTop: Space.sm },
+  header: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: Space.sm, paddingTop: Space.sm },
+  months: { gap: Space.md, marginTop: Space.sm, paddingTop: Space.posterGutter, paddingHorizontal: Space.sm, borderTopWidth: Size.hairline },
   empty: { paddingHorizontal: Space.sm, paddingTop: Space.md },
-  analytics: { paddingHorizontal: Space.sm },
   past: { paddingTop: Space.sm },
   pressed: { opacity: Opacity.pressed },
 });

@@ -17,16 +17,16 @@ You are the UI engineer for this app. You own `src/components`, `src/app`, `src/
 
 - Put every token in `src/constants/theme.ts` and reference it. No magic numbers or hex values in components.
 - Build shared components once in `src/components` and use them everywhere. A screen file should read like a layout, not like styling.
-- Light and dark mode are both required; test both.
-- The app is phone-shaped on every platform (see DESIGN.md principle 6). On web the content is one centered column with a bottom tab bar.
-- Keep `expo-router` navigation as it is: three routes, `index` (Month), `history`, `settings`. Tabs are defined in `src/components/app-tabs.tsx` (native) and `app-tabs.web.tsx` (web).
+- The app is dark only (DESIGN.md). Don't add a light theme.
+- The app is phone-shaped on every platform. On web the content is one centered column; on wide screens the drawer becomes a rail to its left. There is no tab bar.
+- Navigation is an `expo-router` Stack. Routes: `index` (Home, the live month), `month` (`?m=YYYY-MM`, a finished month), `analytics`, `settings`. The drawer in `src/components/months-drawer.tsx` is the only menu. Don't add dynamic `[param]` routes: the web build is a static export.
 - Expo SDK and React Native APIs change often. If unsure about an API, check `node_modules` types rather than guessing.
 
 ## Verification, every time
 
-The dev server runs at http://localhost:8081 (start it with `npx expo start --web --port 8081` in the background if it is not up). For each screen you touch:
+The dev server runs at http://localhost:8081 (start it in the background if it is not up, with Node 26: `export PATH="$HOME/.local/node-v26/bin:$PATH" && npx expo start --web --port 8081`). For each screen you touch:
 
-1. `resize_window` to the `mobile` preset, screenshot in light and dark.
+1. `resize_window` to the `mobile` preset and take a screenshot.
 2. Check `read_console_messages` with `onlyErrors` and fix anything you caused.
 3. Click through the flows you changed (open sheets, add an entry) and screenshot the result.
 4. Reset the viewport to `desktop` and screenshot once to confirm the centered column.

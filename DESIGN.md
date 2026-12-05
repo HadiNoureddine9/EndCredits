@@ -63,9 +63,9 @@ Hero and poster numbers show cents at half size in `fg2`, superscript-aligned, a
 
 ## Screens
 
-**Home (Live Month)**: top row with a "Months" button (opens the drawer), the status line and the gear. Then the hero: caption "Spendable", the number, "$83 a day for 20 more days", then a `small` line "Keeping $500 aside · $2,000 left in total", the day ruler. Then the two add cards side by side. Then two summary cards, In and Out: the total in `num` at 28, "4 entries", and a category strip; tapping one opens the Entries sheet for that kind (rows newest first, tap to edit). Then "Kept this month": this Month's Remaining in `num` at 28 with a `small` line "$246 to go for the $2,500 target" or "$754 above the $2,500 target" (or nothing when no target). No cumulative number on Home; that lives in Analytics. Then the "Save each month" row: "Save each month · $500" with where it comes from; tapping opens a sheet with the amount, a note "Default for every month is $500, set in Settings", and "Use default". No credits list on Home.
+**Home (Live Month)**: top row with a "Menu" button on the left (opens the drawer) and the status line. No gear: Settings lives in the drawer. Then the hero: caption "Spendable", the number, "$83 a day for 20 more days", then a `small` line "Keeping $500 aside · $2,000 left in total", the day ruler. Then the two add cards side by side. Then two summary cards, In and Out: the total in `num` at 28, "4 entries", and a category strip; tapping one opens the Entries sheet for that kind (rows newest first, tap to edit). Then "Kept this month": this Month's Remaining in `num` at 28 with a `small` line "$246 to go for the $2,500 target" or "$754 above the $2,500 target" (or nothing when no target). No cumulative number on Home; that lives in Analytics. Then the "Save each month" row: "Save each month · $500" with where it comes from; tapping opens a sheet with the amount, a note "Default for every month is $500, set in Settings", and "Use default". No credits list on Home.
 
-**Months drawer**: slides in from the left on phones, a persistent 300px rail on screens wider than 900px. "Saved so far" with the climbing line on top (tapping it opens Analytics), an "Analytics" row, then year markers and finished posters newest first. Tapping a poster opens that Month and closes the drawer. The Live Month is not in the drawer; Home is the Live Month. At the bottom, a quiet "Add a past month" button opens a sheet listing missing months newest first (two years back) as rows; tapping one creates it and opens it.
+**Drawer (the app's navigation)**: slides in from the left on phones, a persistent 300px rail on screens wider than 900px. Top to bottom: a nav block of three rows with icons and `body` labels, "This month" (Home), "Analytics" (with Saved so far as its subtitle), "Settings"; the current page's row is marked with `lamp`. Then a "Months" caps label, the climbing line, then year markers and finished posters newest first. Tapping a poster opens that Month and closes the drawer. The Live Month is not in the drawer; Home is the Live Month. At the bottom, a quiet "Add a past month" button opens a sheet listing missing months newest first (two years back) as rows; tapping one creates it and opens it.
 
 **Finished poster**: name, tag "Left over" or "Overspent", the number, a `small` line "Target was $500" when a target existed (in `in` color when met, `over` when missed), the category strip, the meta line.
 
@@ -81,7 +81,7 @@ Hero and poster numbers show cents at half size in `fg2`, superscript-aligned, a
 
 **Finished Month page**: ends with a destructive "Delete this month" (two-tap) under the summaries. The Live Month has none.
 
-**Settings**: a plain page behind the gear: Every month (recurring), Categories, Currency, Your data. Same rows and sheets as elsewhere.
+**Settings**: a plain page reached from the drawer: Every month (recurring), Categories, Currency, Your data. Same rows and sheets as elsewhere.
 
 ## Forbidden
 
@@ -92,5 +92,5 @@ Hero and poster numbers show cents at half size in `fg2`, superscript-aligned, a
 - Any blue
 - Cards inside cards
 - System font for anything the type table covers
-- Icons without a label except the gear, the back chevron and category circles
+- Icons without a label except the menu button, the back chevron and category circles
 - Gradients other than the single radial glow behind a hero number

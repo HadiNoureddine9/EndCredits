@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
@@ -11,6 +10,7 @@ import { Row } from '@/components/row';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { Sheet } from '@/components/sheet';
+import { useMenuBack } from '@/components/months-drawer';
 import { DefaultTargetSheet } from '@/components/target-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { Fit, Motion, Space } from '@/constants/theme';
@@ -22,9 +22,9 @@ import { isAppData } from '@/domain/seed';
 import type { Settings } from '@/domain/types';
 import { useStore } from '@/store/use-store';
 
-/** A plain page behind the gear: Every month, Categories, Currency, Your data. */
+/** A plain page reached from the drawer: Every month, Categories, Currency, Your data. */
 export default function SettingsScreen() {
-  const router = useRouter();
+  const back = useMenuBack('Menu');
   const data = useStore((s) => s.data);
   const updateSettings = useStore((s) => s.updateSettings);
   const replaceAll = useStore((s) => s.replaceAll);
@@ -142,7 +142,7 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <View style={styles.page}>
-        <BackLink label="Home" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <BackLink label={back.label} onPress={back.onPress} />
         <ThemedText type="displayHero" style={styles.title}>
           Settings
         </ThemedText>

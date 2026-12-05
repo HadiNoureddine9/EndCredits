@@ -13,10 +13,9 @@ import { BackLink } from './back-link';
 import { Button } from './button';
 import { EntriesSheet } from './entries-sheet';
 import { EntryForm } from './entry-form';
-import { Gear } from './gear';
 import { MonthHero, monthName } from './month-hero';
-import { MonthsButton } from './months-button';
-import { MonthsDrawer, consumeDrawerRequest, requestDrawer, useRail } from './months-drawer';
+import { MenuButton } from './menu-button';
+import { MonthsDrawer, consumeDrawerRequest, useMenuBack, useRail } from './months-drawer';
 import { RecurringSheet } from './recurring-sheet';
 import { KeptThisMonth } from './kept-this-month';
 import { Screen } from './screen';
@@ -26,7 +25,7 @@ import { TargetSheet } from './target-sheet';
 
 /**
  * One Month, live or finished: the hero, the two add cards, the In and Out summaries (each opens its Entries sheet),
- * "Kept this month" on Home, then the "Save each month" row. Home is the Live Month with the Months button; a finished
+ * "Kept this month" on Home, then the "Save each month" row. Home is the Live Month with the Menu button; a finished
  * Month has the "Months" back link instead and ends with "Delete this month".
  */
 export function MonthPage({ month }: { month: MonthKey }) {
@@ -63,7 +62,7 @@ export function MonthPage({ month }: { month: MonthKey }) {
   const [target, setTarget] = useState(false);
   const [drawer, setDrawer] = useState(false);
 
-  // A finished Month's "Months" link brings the drawer back with Home. Only Home renders the drawer, so a
+  // A back link (Months, Menu) brings the drawer back with Home. Only Home renders the drawer, so a
   // consumed request elsewhere changes nothing.
   const onFocus = useCallback(() => {
     if (consumeDrawerRequest()) setDrawer(true);
@@ -71,23 +70,19 @@ export function MonthPage({ month }: { month: MonthKey }) {
   useFocusEffect(onFocus);
 
   const heroWidth = Math.min(width, MaxColumnWidth) - Space.gutter * 2;
-  const back = () => {
-    requestDrawer();
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
-  };
-  const left = home ? rail ? <View /> : <MonthsButton onPress={() => setDrawer(true)} /> : <BackLink label="Months" onPress={back} />;
-  const gear = <Gear onPress={() => router.push('/settings')} />;
+  const back = useMenuBack('Months');
+  // On Home the rail, when shown, is the navigation, so the top row holds only the status line.
+  const left = home ? rail ? undefined : <MenuButton onPress={() => setDrawer(true)} /> : <BackLink label={back.label} onPress={back.onPress} />;
   const day = Number(today.slice(8, 10));
 
   return (
     <Screen>
       {firstRun ? (
-        <MonthHero live unlit month={month} today={day} totals={totals} width={heroWidth} left={left} right={gear} onSetup={() => setSetup(true)} />
+        <MonthHero live unlit month={month} today={day} totals={totals} width={heroWidth} left={left} onSetup={() => setSetup(true)} />
       ) : live ? (
-        <MonthHero live month={month} today={day} allowance={allowance} totals={totals} width={heroWidth} left={left} right={gear} />
+        <MonthHero live month={month} today={day} allowance={allowance} totals={totals} width={heroWidth} left={left} />
       ) : (
-        <MonthHero month={month} totals={totals} width={heroWidth} left={left} right={gear} />
+        <MonthHero month={month} totals={totals} width={heroWidth} left={left} />
       )}
 
       <AddCards onExpense={() => setAdding('expense')} onIncome={() => setAdding('income')} />

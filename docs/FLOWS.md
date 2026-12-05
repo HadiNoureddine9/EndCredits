@@ -82,7 +82,7 @@ Max taps: 1 to see the list. Done: Home stays short; detail is one tap away.
 
 ## F13. Analytics
 
-1. Months drawer, "Analytics". The page shows the cumulative saved line across every recorded month, then one row per month: in, out, kept, target, met or missed, newest first, then category totals for the chosen year.
+1. Menu, "Analytics". The page shows the cumulative saved line across every recorded month, then one row per month: in, out, kept, target, met or missed, newest first, then category totals for the chosen year.
 2. Tapping a month row opens that Month.
 
 Max taps: 1 to see it. Done: the user can explain where the running total came from.
@@ -103,7 +103,7 @@ Max taps: 3 plus typing. Done: the user sees the hero number change and the "Kee
 
 ## F7. Switch display currency
 
-1. Gear, Settings, enter local currency code and rate.
+1. Menu, Settings, enter local currency code and rate.
 2. Tap the currency toggle.
 3. Every amount in the app shows in the local currency. Toggle back restores.
 
@@ -111,7 +111,7 @@ Max taps: 3 plus typing. Done: nothing was converted in storage, only displayed.
 
 ## F8. Backup and restore
 
-1. Gear, Settings, Export. A file downloads (web) or the share sheet opens (phone).
+1. Menu, Settings, Export. A file downloads (web) or the share sheet opens (phone).
 2. Settings, Import, paste, confirm. The app now shows the restored data.
 
 Done: the user trusts that their data is theirs.

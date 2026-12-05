@@ -20,10 +20,8 @@ type Props = {
   totals: MonthTotals;
   /** Width inside the gutters, for the number to fit. */
   width: number;
-  /** Left of the top row: the Months button on Home, the back link on a finished Month. */
-  left: ReactNode;
-  /** Right of the top row: the gear. */
-  right?: ReactNode;
+  /** Left of the top row: the Menu button on Home (none beside the rail), the back link on a finished Month. */
+  left?: ReactNode;
 } & (
   | { live: true; today: number; allowance: number; unlit?: false }
   /** First run: nothing set up yet. The hero reads "Set up this month" with one button. */
@@ -49,7 +47,7 @@ export function allowanceLine(format: (n: number) => string, allowance: number, 
  * "Target was" line, no allowance, the ruler fully lit.
  */
 export function MonthHero(props: Props) {
-  const { month, totals, width, left, right } = props;
+  const { month, totals, width, left } = props;
   const format = useFormatMoney();
   const live = props.live === true;
   const unlit = live && props.unlit === true;
@@ -74,7 +72,6 @@ export function MonthHero(props: Props) {
       <View style={styles.nav}>
         {left}
         {live && <StatusLine day={props.today} days={days} allowance={unlit || props.allowance <= 0 ? undefined : whole(props.allowance)} />}
-        {right}
       </View>
       <ThemedText type="displayHero" style={styles.name} numberOfLines={1}>
         {monthName(month)}
