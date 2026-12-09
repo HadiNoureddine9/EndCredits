@@ -45,9 +45,14 @@ export interface Entry {
   /** `null` means free (uncategorized). */
   categoryId: CategoryId | null;
   date: DateKey;
+  /** Free text the user attaches to this Entry, e.g. "paid in cash" or "spent 200 of it on the car". */
+  note?: string;
   source: 'manual' | 'recurring';
   recurringId?: Id;
-  /** Set when the user edited a recurring-sourced Entry for this Month only. Sync then leaves it alone. */
+  /**
+   * Set when the user changed the amount, label, category or kind of a recurring-sourced Entry for this Month only.
+   * Sync then leaves it alone. Changing only the date or note does not set it: those are per-Month details.
+   */
   overridden?: boolean;
   createdAt: number;
 }

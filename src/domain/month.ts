@@ -61,6 +61,17 @@ export function reconcileRecurring(month: Month, recurring: readonly Recurring[]
   return sameEntries(month.entries, kept) ? month : { ...month, entries: kept };
 }
 
+/** Fields that, when changed on a recurring-sourced Entry, detach it from its Recurring for this Month. */
+const SYNCED_FIELDS = ['kind', 'label', 'amountMinor', 'categoryId'] as const;
+
+/** Apply a user edit to an Entry. A recurring-sourced Entry is marked overridden only if a synced field actually changed. */
+export function editEntry(entry: Entry, patch: Partial<Pick<Entry, 'kind' | 'label' | 'amountMinor' | 'categoryId' | 'date' | 'note'>>): Entry {
+  const next = { ...entry, ...patch };
+  if (next.note !== undefined && next.note.trim() === '') delete next.note;
+  if (entry.source === 'recurring' && SYNCED_FIELDS.some((k) => k in patch && patch[k] !== entry[k])) next.overridden = true;
+  return next;
+}
+
 /** Remove an entry from a Month. A recurring-sourced entry is also remembered as dismissed so sync does not bring it back. */
 export function removeEntry(month: Month, id: string): Month {
   const target = month.entries.find((e) => e.id === id);

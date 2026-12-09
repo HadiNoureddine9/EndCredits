@@ -10,19 +10,21 @@ type Props = {
   leading?: ReactNode;
   title: string;
   subtitle?: string;
+  /** A second `small` line under the subtitle, e.g. an Entry's note. One line, truncated. */
+  detail?: string;
   /** Right side: usually a `MoneyText`. */
   right?: ReactNode;
   onPress?: () => void;
 };
 
 /** 28px circle, title with a `small` subtitle, amount right in `num`. The whole row is tappable. */
-export function Row({ leading, title, subtitle, right, onPress }: Props) {
+export function Row({ leading, title, subtitle, detail, right, onPress }: Props) {
   return (
     <Pressable
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={onPress ? (subtitle ? `${title}, ${subtitle}` : title) : undefined}
+      accessibilityLabel={onPress ? [title, subtitle, detail].filter(Boolean).join(', ') : undefined}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       {leading}
       <View style={styles.text}>
@@ -30,6 +32,11 @@ export function Row({ leading, title, subtitle, right, onPress }: Props) {
         {subtitle ? (
           <ThemedText type="small" color="fg2" numberOfLines={1}>
             {subtitle}
+          </ThemedText>
+        ) : null}
+        {detail ? (
+          <ThemedText type="small" color="fg2" numberOfLines={1}>
+            {detail}
           </ThemedText>
         ) : null}
       </View>

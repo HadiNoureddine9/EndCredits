@@ -87,7 +87,7 @@ function RecurringRow({ item, category, onPress }: { item: Recurring; category: 
     <Row
       leading={<CategoryIcon category={category} />}
       title={item.label}
-      subtitle={category ? `${category.name} · every month` : 'every month'}
+      subtitle={category ? `${category.name} · Every month` : 'Every month'}
       right={<MoneyText amount={item.amountMinor} tone={item.kind === 'income' ? 'income' : 'neutral'} shrink={Fit.row} />}
       onPress={onPress}
     />

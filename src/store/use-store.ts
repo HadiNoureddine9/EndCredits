@@ -8,7 +8,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { currentMonth } from '@/domain/dates';
 import { newId } from '@/domain/ids';
 import { rescaleAmounts } from '@/domain/money';
-import { freezeTargets, missingMonthKeys, openMonth, reconcileRecurring, removeEntry } from '@/domain/month';
+import { editEntry, freezeTargets, missingMonthKeys, openMonth, reconcileRecurring, removeEntry } from '@/domain/month';
 import { nextColor, nextSortOrder } from '@/domain/categories';
 import { emptyData, isAppData, migrate } from '@/domain/seed';
 import {
@@ -28,7 +28,7 @@ import { asyncStorageAdapter } from './storage';
 
 export const STORAGE_KEY = 'budget-tracker:data';
 
-export type EntryInput = Pick<Entry, 'kind' | 'label' | 'amountMinor' | 'categoryId' | 'date'>;
+export type EntryInput = Pick<Entry, 'kind' | 'label' | 'amountMinor' | 'categoryId' | 'date' | 'note'>;
 export type RecurringInput = Pick<Recurring, 'kind' | 'label' | 'amountMinor' | 'categoryId'>;
 export type CategoryInput = Pick<Category, 'kind' | 'name' | 'icon'>;
 
@@ -137,7 +137,7 @@ export const useStore = create<Store>()(
             withMonth(d, month, (m) => ({
               ...m,
               entries: m.entries.map((e) =>
-                e.id === id ? { ...e, ...patch, ...(e.source === 'recurring' ? { overridden: true } : {}) } : e,
+                e.id === id ? editEntry(e, patch) : e,
               ),
             })),
           ),

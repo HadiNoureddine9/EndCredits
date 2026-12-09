@@ -25,7 +25,8 @@ function isEntry(x: unknown, monthKey: string): boolean {
   return isRecord(x) && typeof x.id === 'string' && isKind(x.kind) && typeof x.label === 'string' &&
     isMoney(x.amountMinor) && isCategoryRef(x.categoryId) &&
     typeof x.date === 'string' && isValidDateKey(x.date) && monthOf(x.date) === monthKey &&
-    (x.source === 'manual' || x.source === 'recurring') && isFiniteNumber(x.createdAt);
+    (x.source === 'manual' || x.source === 'recurring') && isFiniteNumber(x.createdAt) &&
+    (x.note === undefined || typeof x.note === 'string');
 }
 
 function isRecurring(x: unknown): boolean {

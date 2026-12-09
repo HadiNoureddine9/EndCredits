@@ -7,15 +7,22 @@ import { useTheme } from '@/hooks/use-theme';
 import { ThemedText } from './themed-text';
 import { useAutoFocus, type InputRef } from './use-auto-focus';
 
-type Props = TextInputProps & { label?: string; error?: string | null };
+type Props = TextInputProps & {
+  label?: string;
+  error?: string | null;
+  /** Multi-line only: how many lines are visible before it scrolls. Without it the field is four inputs tall. */
+  lines?: number;
+};
 
 /** A labelled input on `panel2`: 52 tall, 14 radius, `line` border, `lamp` when focused, `over` on error. */
-export function Field({ label, error, style, onFocus, onBlur, multiline, autoFocus, ...rest }: Props) {
+export function Field({ label, error, style, onFocus, onBlur, multiline, lines, autoFocus, ...rest }: Props) {
   const theme = useTheme();
   const ref = useRef<InputRef>(null);
   const [focused, setFocused] = useState(false);
   useAutoFocus(ref, autoFocus);
   const borderColor = error ? theme.over : focused ? theme.lamp : theme.line;
+  const fixed = lines ? lines * Type.body.lineHeight + 2 * Space.md : 0;
+  const sized = multiline && lines ? { minHeight: fixed, maxHeight: fixed } : undefined;
   return (
     <View style={styles.wrap}>
       {label ? (
@@ -36,7 +43,7 @@ export function Field({ label, error, style, onFocus, onBlur, multiline, autoFoc
           setFocused(false);
           onBlur?.(e);
         }}
-        style={[styles.input, multiline && styles.multiline, { backgroundColor: theme.panel2, color: theme.fg, borderColor }, style]}
+        style={[styles.input, multiline && styles.multiline, sized, { backgroundColor: theme.panel2, color: theme.fg, borderColor }, style]}
         {...rest}
       />
       {error ? (

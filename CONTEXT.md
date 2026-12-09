@@ -64,6 +64,10 @@ _Avoid_: Savings, surplus, rollover
 A user-defined label with an icon for Entries of one kind (income or expense). Categories have no limits; they exist for the breakdown only. The app starts with a default set the user can rename, delete or extend.
 _Avoid_: Tag, envelope, bucket
 
+**Note**:
+Free text attached to one Entry in one Month. A recurring Entry can carry its own date and Note each Month without stopping it from following later changes to its Recurring.
+_Avoid_: Description, memo, comment
+
 **Free Entry**:
 An Entry with no Category. Allowed for both income and expenses; shown as its own bucket in breakdowns.
 _Avoid_: Uncategorized, other, misc

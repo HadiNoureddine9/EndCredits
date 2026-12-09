@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { addMonths, daysLeftInMonth, isValidDateKey } from './dates';
 import { monthSeries, savedSoFar, yearSummary } from './history';
-import { dailyAllowance, freezeTargets, missingMonthKeys, monthKeysBetween, monthTotals, openMonth, reconcileRecurring, removeEntry, sortEntries, spentByCategory, totalsByCategory } from './month';
+import { dailyAllowance, editEntry, freezeTargets, missingMonthKeys, monthKeysBetween, monthTotals, openMonth, reconcileRecurring, removeEntry, sortEntries, spentByCategory, totalsByCategory } from './month';
 import { convertMinor, formatMoney, minorUnitsFor, parseAmount, parseRate, rescaleAmounts } from './money';
 import { defaultCategories } from './categories';
 import { isAppData, migrate } from './seed';
@@ -107,6 +107,18 @@ describe('month', () => {
     expect(synced.entries.filter((e) => e.recurringId === 'r2')).toHaveLength(1);
     expect(synced.entries.find((e) => e.recurringId === 'r2')?.amountMinor).toBe(1200_00);
     expect(reconcileRecurring(edited, [salary], 30).entries.map((e) => e.label)).toEqual(['Salary']);
+  });
+
+  it('lets a recurring entry carry its own date and note without detaching from sync', () => {
+    const m = openMonth('2026-12', [salary, rent], 10);
+    const dated = editEntry(m.entries[0], { date: '2026-12-08', note: 'paid late' });
+    expect(dated.overridden).toBeUndefined();
+    const synced = reconcileRecurring({ ...m, entries: [dated, m.entries[1]] }, [{ ...salary, amountMinor: 3200_00 }, rent], 20);
+    const s2 = synced.entries.find((e) => e.recurringId === 'r1');
+    expect(s2).toMatchObject({ amountMinor: 3200_00, date: '2026-12-08', note: 'paid late' });
+    expect(editEntry(m.entries[0], { amountMinor: 2900_00 }).overridden).toBe(true);
+    expect(editEntry(m.entries[0], { amountMinor: 3000_00 }).overridden).toBeUndefined();
+    expect(editEntry(dated, { note: '  ' }).note).toBeUndefined();
   });
 
   it('keeps a deleted recurring entry deleted across sync', () => {

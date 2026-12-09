@@ -1,7 +1,10 @@
 import { useCallback, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Size, Space } from '@/constants/theme';
 
 import { categoryById } from '@/domain/categories';
-import { dateLabel, isValidDateKey, monthLabel, monthOf, todayKey } from '@/domain/dates';
+import { dateLabel, firstDayOf, isValidDateKey, monthLabel, monthOf, todayKey } from '@/domain/dates';
 import { parseAmount, toEditable } from '@/domain/money';
 import type { DateKey, Entry, EntryKind, MonthKey } from '@/domain/types';
 import { useStore } from '@/store/use-store';
@@ -11,6 +14,8 @@ import { Button } from './button';
 import { CategoryCreate, newCategoryTitle } from './category-editor';
 import { CategoryPicker, useLabelCategory } from './category-picker';
 import { Chips } from './chips';
+import { DayPicker } from './day-picker';
+import { landedVerb, onDefaultDay } from './entry-row';
 import { Field } from './field';
 import { Sheet } from './sheet';
 import { ThemedText } from './themed-text';
@@ -22,7 +27,7 @@ type Props = {
   onClose: () => void;
 };
 
-/** Today, Yesterday, or a typed day: the third option reveals the field. */
+/** Today, Yesterday, or Other: the third option reveals a grid of every day in the Month. */
 type When = 'today' | 'yesterday' | 'other';
 
 function yesterdayKey(): DateKey {
@@ -55,13 +60,18 @@ export function EntryForm({ month, kind, existing, onClose }: Props) {
     amount: existing ? editable(toEditable(existing.amountMinor, currency)) : '',
     label: existing?.label ?? '',
     categoryId: existing ? existing.categoryId : kind === 'expense' && categoryById(categories, remembered) ? remembered : null,
-    date: existing?.date ?? (live ? today : `${month}-01`),
+    date: existing?.date ?? (live ? today : firstDayOf(month)),
+    note: existing?.note ?? '',
   };
+  const fromRecurring = existing?.source === 'recurring';
   const whenOf = (d: DateKey): When => (!live ? 'other' : d === today ? 'today' : d === yesterday && monthOf(yesterday) === month ? 'yesterday' : 'other');
   const [amount, setAmount] = useState(initial.amount);
   const [label, setLabel] = useState(initial.label);
   const { categoryId, pick, matchLabel } = useLabelCategory(kind, initial.categoryId);
   const [date, setDate] = useState(initial.date);
+  const [note, setNote] = useState(initial.note);
+  // A recurring Entry still on the 1st has no day of its own yet: it reads "Expected Dec 1" and no chip is lit until one is picked.
+  const [picked, setPicked] = useState(!(fromRecurring && existing && onDefaultDay(existing)));
   const [creating, setCreating] = useState(false);
   const [createDirty, setCreateDirty] = useState(false);
   // Coming back from the create step must not re-focus and select the amount: a stray key would wipe it.
@@ -71,20 +81,36 @@ export function EntryForm({ month, kind, existing, onClose }: Props) {
     setVisitedCreate(true);
     setCreating(true);
   };
-  const [when, setWhen] = useState<When>(() => whenOf(initial.date));
+  const [when, setWhen] = useState<When | null>(() => (picked ? whenOf(initial.date) : null));
   const [amountError, setAmountError] = useState<string | null>(null);
   const [dateError, setDateError] = useState<string | null>(null);
 
-  const dirty = amount !== initial.amount || label !== initial.label || categoryId !== initial.categoryId || date !== initial.date || (creating && createDirty);
+  const dirty =
+    amount !== initial.amount ||
+    label !== initial.label ||
+    categoryId !== initial.categoryId ||
+    date !== initial.date ||
+    note !== initial.note ||
+    (creating && createDirty);
   const isExpense = kind === 'expense';
-  const fromRecurring = existing?.source === 'recurring';
   const showingLocal = settings.display === 'local' && !!settings.localCurrency;
+  const typedMinor = parseAmount(amount, currency);
+  const amountChanged = !!existing && typedMinor !== null && typedMinor !== existing.amountMinor;
+  // Finished Months have no quick days, so the day grid is always open there.
+  const showDays = quick.length === 0 || when === 'other';
 
   function pickWhen(next: When) {
     setWhen(next);
     setDateError(null);
-    if (next === 'today') setDate(today);
-    else if (next === 'yesterday') setDate(yesterday);
+    if (next === 'other') return;
+    setPicked(true);
+    setDate(next === 'today' ? today : yesterday);
+  }
+
+  function pickDay(next: DateKey) {
+    setPicked(true);
+    setDate(next);
+    setDateError(null);
   }
 
   function submit() {
@@ -100,6 +126,7 @@ export function EntryForm({ month, kind, existing, onClose }: Props) {
       label: label.trim() || categoryById(categories, categoryId)?.name || (isExpense ? 'Expense' : 'Income'),
       categoryId,
       date,
+      note: note.trim() || undefined,
     };
     if (existing) updateEntry(month, existing.id, input);
     else addEntry(month, input);
@@ -126,6 +153,40 @@ export function EntryForm({ month, kind, existing, onClose }: Props) {
     );
   }
 
+  const dateBlock = (
+    <View style={styles.block}>
+      {quick.length > 0 ? (
+        <Chips<When | null> label={fromRecurring ? `${landedVerb[kind]} on` : 'Date'} options={quick} value={when} onChange={(w) => w && pickWhen(w)} />
+      ) : (
+        <ThemedText type="caps" color="fg2">
+          {fromRecurring ? `${landedVerb[kind]} on` : 'Date'}
+        </ThemedText>
+      )}
+      {(!picked || !showDays) && (
+        <ThemedText type="small" color="fg2">
+          {picked ? dateLabel(date) : `Expected ${dateLabel(date)}`}
+        </ThemedText>
+      )}
+      {showDays && <DayPicker month={month} value={picked ? date : null} today={today} onChange={pickDay} />}
+      {dateError ? (
+        <ThemedText type="small" color="over">
+          {dateError}
+        </ThemedText>
+      ) : null}
+    </View>
+  );
+  const noteField = (
+    <Field
+      label="Note"
+      value={note}
+      onChangeText={setNote}
+      placeholder="Anything to remember about it"
+      autoCapitalize="sentences"
+      multiline
+      lines={Size.noteLines}
+    />
+  );
+
   return (
     <Sheet visible dirty={dirty} title={title} onClose={onClose}>
       <AmountField
@@ -136,14 +197,22 @@ export function EntryForm({ month, kind, existing, onClose }: Props) {
         }}
         onSubmit={submit}
         currency={currency}
-        autoFocus={!visitedCreate}
+        // On a recurring Entry the date is the likely edit, so the keyboard stays down.
+        autoFocus={!visitedCreate && !fromRecurring}
         error={amountError}
         note={showingLocal ? `Entered in ${currency}` : undefined}
       />
       {fromRecurring && (
-        <ThemedText type="small" color="fg2">
-          This Entry came from a Recurring. Changes here apply to this Month only; edit the Recurring in Settings to change every Month.
-        </ThemedText>
+        <>
+          {dateBlock}
+          {noteField}
+          <ThemedText type="small" color="fg2">
+            Date and note are for this month only.{' '}
+            <ThemedText type="small" color={amountChanged ? 'fg' : 'fg2'}>
+              Changing the amount here stops it following the monthly amount in Settings.
+            </ThemedText>
+          </ThemedText>
+        </>
       )}
       <Field
         label="What"
@@ -156,25 +225,11 @@ export function EntryForm({ month, kind, existing, onClose }: Props) {
         autoCapitalize="sentences"
       />
       <CategoryPicker kind={kind} value={categoryId} onChange={pick} onNew={openCreate} />
-      {quick.length > 0 && <Chips<When> label="Date" options={quick} value={when} onChange={pickWhen} />}
-      {when === 'other' && (
-        <Field
-          label={quick.length > 0 ? `Day in ${monthLabel(month)}` : 'Date'}
-          value={date}
-          onChangeText={(t) => {
-            setDate(t);
-            if (dateError) setDateError(null);
-          }}
-          placeholder="YYYY-MM-DD"
-          autoCapitalize="none"
-          autoFocus={quick.length > 0 && !existing}
-          error={dateError}
-        />
-      )}
-      {when !== 'other' && (
-        <ThemedText type="small" color="fg2">
-          {dateLabel(date)}
-        </ThemedText>
+      {!fromRecurring && (
+        <>
+          {dateBlock}
+          {noteField}
+        </>
       )}
       <Button title={existing ? 'Save' : 'Add'} onPress={submit} />
       {existing && (
@@ -192,3 +247,6 @@ export function EntryForm({ month, kind, existing, onClose }: Props) {
   );
 }
 
+const styles = StyleSheet.create({
+  block: { gap: Space.sm },
+});

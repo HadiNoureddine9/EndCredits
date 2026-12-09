@@ -199,6 +199,10 @@ export const Size = {
   navMark: 3,
   /** How far back "Add a past month" offers: two years. */
   pastMonths: 24,
+  /** One day in the day grid the "Other" date option reveals. */
+  dayCell: 40,
+  /** Visible lines of the Note field on an Entry. */
+  noteLines: 3,
 } as const;
 
 /** Window widths at which the layout changes. */
