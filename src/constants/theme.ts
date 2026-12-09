@@ -165,6 +165,11 @@ export const Size = {
   input: 52,
   grabberWidth: 36,
   grabberHeight: 4,
+  /**
+   * How far a sheet rises as it fades in. Kept under half the smallest target in a sheet (a 40 chip), so a tap aimed
+   * at where a chip or field will be lands on it even on the first frame.
+   */
+  sheetRise: 12,
   /** Day ruler marks: poster, hero; today is taller by `rulerLift`. */
   rulerMark: 10,
   rulerMarkHero: 12,
@@ -212,10 +217,10 @@ export const Breakpoint = {
 } as const;
 
 /**
- * Sheets slide; this is how long, and how long to wait before focusing a field inside one. `disarm`: how long a
+ * Sheets rise and fade in; this is how long (under 250), and how long to wait before focusing a field inside one. `disarm`: how long a
  * destructive button stays on its second-tap title. `notice`: how long a one-line confirmation stays on screen.
  */
-export const Motion = { sheet: 300, drawer: 260, fade: 400, hover: 250, disarm: 3000, notice: 4000 } as const;
+export const Motion = { sheet: 220, drawer: 260, fade: 400, hover: 250, disarm: 3000, notice: 4000 } as const;
 
 /**
  * Character counts past which money changes how it fits. `stat` and `meta`: compact notation ("$1.3M") in stats, the

@@ -15,7 +15,7 @@ A dark cinema where each month is a film. You walk in on the montage: the curren
 5. **Time is visible.** Every live month shows a day ruler, one mark per day, lit up to today, today taller. The status line says "Day 11 of 30".
 6. **Quick add is always one tap away.** Two cards directly under the hero on Home: "Add expense" (accent) and "Add income" (quiet), each with a one-line hint. No floating circle, no bottom slate.
 7. **Type carries the personality.** Month names in a high-contrast italic serif. Numbers in a condensed grotesk. Everything else in the matching grotesk.
-8. **Motion is light, not decoration.** Entering a month is a push from the right. The hero number may settle in with a short fade. Posters lift 2px on hover. Nothing loops.
+8. **Motion is light, not decoration.** Entering a month is a push from the right. Sheets fade in with a 12px rise over 220ms, never a full slide, so a tap lands where it aims on the first frame; with reduced motion they just appear. The hero number may settle in with a short fade. Posters lift 2px on hover. Nothing loops.
 
 ## Tokens
 
@@ -73,7 +73,7 @@ Hero and poster numbers show cents at half size in `fg2`, superscript-aligned, a
 
 **Row**: 28px category circle (icon in the category color on a dark tint of it), title and a `small` subtitle, amount right in `num`. Free entries get a neutral dot circle so text stays aligned.
 
-**Sheets**: slide up over the dark, `panel` background, grabber, title in `display` at 26, "Close" in `fg2` on the right. The amount is the first field, rendered in `posterNum` size with the currency symbol in `fg2`, focused and selected on open. Category picker is a wrapping row of chips: circle icon plus name, selected chip on `lamp` with `onLamp` text. Errors inline under the field in `over`.
+**Sheets**: rise and fade in over the dark, aligned to the phone column on wide screens, `panel` background, grabber, title in `display` at 26, "Close" in `fg2` on the right. The amount is the first field, rendered in `posterNum` size with the currency symbol in `fg2`, focused and selected on open. Category picker is a wrapping row of chips: circle icon plus name, selected chip on `lamp` with `onLamp` text. Errors inline under the field in `over`.
 
 **Buttons**: primary is `lamp` with `onLamp` text and a `lampSoft` glow. Quiet is `panel2` with a `line` border. Destructive is `over` text, no fill, second tap to confirm.
 
